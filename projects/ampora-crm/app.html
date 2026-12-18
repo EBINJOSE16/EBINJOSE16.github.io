@@ -98,21 +98,25 @@ main{max-width:1240px;margin:0 auto;padding:28px 24px 64px}
 .s-Demo{background:var(--violet-soft);color:var(--violet)}
 .s-Order{background:#e6f4fb;color:#0e6b94}
 .s-Won{background:var(--brand);color:#fff}
-.s-Lost{background:var(--red-soft);color:var(--red)}
+.s-Lost,.s-Disqualified{background:var(--red-soft);color:var(--red)}
+.s-Quote{background:#eef5e4;color:#4d7c0f}
+.convert{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--soft-2);border:1px solid #cfe7df;border-radius:12px;padding:12px 14px;font-size:13.5px}
+.convert .btn{margin-left:auto}
+.kind{font:700 11px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-right:6px}
 .score{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:13px}
 .score i{width:44px;height:6px;border-radius:999px;background:var(--soft-2);overflow:hidden;display:block}
 .score i b{display:block;height:100%;background:var(--brand)}
 .score.mid i b{background:#d69e2e}.score.low i b{background:#cbd5d2}
 
 /* stage stepper (one deal stage) */
-.steps{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
-.steps button{min-width:0;border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 6px;font-size:12.5px;font-weight:600;color:var(--ink-2);cursor:pointer}
+.steps{display:flex;gap:6px}
+.steps button{flex:1;min-width:0;border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 6px;font-size:12.5px;font-weight:600;color:var(--ink-2);cursor:pointer}
 .steps button.done{background:var(--soft);border-color:#cfe7df;color:var(--brand-2)}
 .steps button.cur{background:var(--ink);border-color:var(--ink);color:#fff}
 .lostbtn{margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .lostbtn .btn{color:var(--red)}
 .lost-tag{background:var(--red-soft);color:var(--red);border-radius:10px;padding:10px 12px;font-weight:600;font-size:13px;margin-top:10px}
-@media(max-width:520px){.steps{grid-template-columns:repeat(3,1fr)}}
+
 .steps button:disabled{cursor:not-allowed;opacity:.5}
 
 /* filters & table */
@@ -249,7 +253,7 @@ dialog::backdrop{background:rgba(15,35,33,.4)}
 (function () {
 'use strict';
 /* ---------------- sample data (all fake) ---------------- */
-const KEY = 'ampora-mockup-v4';
+const KEY = 'ampora-mockup-v5';
 /* master data: the Admin edits these in the Masters module */
 const DEF = {
   staff: [
@@ -284,22 +288,25 @@ const DEF = {
 let STAFF, VEH, SRC, CITY, AGN, CAMPS;
 function bind() { STAFF = D.m.staff; VEH = D.m.vehicles; SRC = D.m.sources; CITY = D.m.cities; AGN = D.m.agencies; CAMPS = D.camps; }
 const campFor = src => CAMPS.filter(c => c.source === src).pop();
-/* one deal stage for the whole journey */
-const STAGES = ['New', 'Contacted', 'Qualified', 'Demo', 'Order', 'Won', 'Lost'];
-const IDX = s => STAGES.indexOf(s);
-const CLOSED = s => s === 'Won' || s === 'Lost';
+
+/* two stage tracks: a lead is worked until it is qualified, then it becomes a deal */
+const LSTAGES = ['New', 'Contacted', 'Qualified', 'Disqualified'];
+const DSTAGES = ['Demo', 'Quote', 'Order', 'Won', 'Lost'];
+const LI = s => LSTAGES.indexOf(s), DI = s => DSTAGES.indexOf(s);
+const LCLOSED = s => s === 'Qualified' || s === 'Disqualified';
+const DCLOSED = s => s === 'Won' || s === 'Lost';
 const CHECKS = [['budget', 'Budget fits the vehicle'], ['timeline', 'Buying within 3 months'], ['decision', 'Talking to the decision maker'], ['need', 'Clear use case (routes, load)']];
 const FIRST = ['Arun', 'Meera', 'Faizal', 'Lakshmi', 'Vivek', 'Anjali', 'Rahul', 'Divya', 'Sameer', 'Nikhil', 'Priya', 'Joel', 'Harish', 'Sana', 'Gokul', 'Tara', 'Imran', 'Revathi', 'Kiran', 'Aisha'];
 const LAST = ['Nair', 'Iyer', 'Khan', 'Reddy', 'Pillai', 'Rao', 'Joseph', 'Menon', 'Shetty', 'Das', 'Thomas', 'Varma'];
 const COS = ['Swift Couriers', 'Green Route Logistics', 'FreshCart Foods', 'Metro Movers', 'CityLink Transport', 'Coastal Cold Chain', 'Urban Parcel Co.', 'Prime Freight', 'Southline Carriers', 'Daily Basket', 'Harbour Logistics', 'QuickHaul'];
 
-const D = { leads: [], log: [], seq: 0 };
+const D = { leads: [], log: [], seq: 0, dseq: 0 };
 const now = () => Date.now();
 const DAY = 864e5;
 function seed() {
   let r = 11; const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280;
   const pick = a => a[Math.floor(rnd() * a.length)];
-  D.leads = []; D.log = []; D.seq = 0;
+  D.leads = []; D.log = []; D.seq = 0; D.dseq = 0;
   const clone = x => JSON.parse(JSON.stringify(x));
   D.m = clone({ staff: DEF.staff, vehicles: DEF.vehicles, sources: DEF.sources, cities: DEF.cities, agencies: DEF.agencies });
   D.camps = clone(DEF.camps); bind();
@@ -313,30 +320,32 @@ function seed() {
     L.stage = 'Contacted'; L.firstCall = Math.round(4 + rnd() * 50);
     act(L, 'First call · connected (' + L.firstCall + ' min after the enquiry)', L.rep, L.created + L.firstCall * 6e4);
     CHECKS.forEach(([k]) => { if (rnd() < .62) L.checks[k] = true; });
-    if (roll < .25) { L.stage = 'Lost'; L.checks = {}; act(L, 'Lost · ' + pick(['Outside our territory', 'Budget too low', 'Just exploring']), L.rep, L.created + DAY); continue; }
+    if (roll < .25) { L.stage = 'Disqualified'; L.checks = {}; act(L, 'Disqualified · ' + pick(['Outside our territory', 'Budget too low', 'Just exploring']), L.rep, L.created + DAY); continue; }
     if (roll < .42) continue;                                                                        // still Contacted
     CHECKS.forEach(([k]) => L.checks[k] = true);
     qualify(L, L.created + 2 * DAY, true);
     const st = rnd();
-    L.stage = st < .25 ? 'Qualified' : st < .5 ? 'Demo' : st < .68 ? 'Order' : st < .9 ? 'Won' : 'Lost';
-    if (L.stage !== 'Qualified') act(L, 'Stage → ' + L.stage, L.advisor, L.created + 6 * DAY);
+    const ds = st < .22 ? 'Demo' : st < .42 ? 'Quote' : st < .6 ? 'Order' : st < .88 ? 'Won' : 'Lost';
+    if (ds !== 'Demo') { L.deal.stage = ds; act(L, 'Deal ' + L.deal.id + ' → ' + ds, L.advisor, L.created + 6 * DAY); }
   }
   D.leads.sort((a, b) => b.created - a.created);
   logA('Zoho CRM', 'Synced 64 leads from ad forms, website and WhatsApp', now() - 3 * 36e5);
-  logA('Workflow', 'Auto-assigned qualified leads to Fleet Advisors by city', now() - 2 * 36e5);
+  logA('Workflow', 'Qualified leads converted to deals and assigned to Fleet Advisors by city', now() - 2 * 36e5);
   logA('Google Sheets', 'Expo sheet synced · 3 rows updated', now() - 50 * 6e4);
   save();
 }
-function mk(o) { D.seq++; return Object.assign({ id: 'L' + (1000 + D.seq), phone: '+91 90000 ' + String(10000 + D.seq * 37).slice(-5), stage: 'New', checks: {}, rep: repFor(D.seq), advisor: null, acts: [] }, o); }
+function mk(o) { D.seq++; return Object.assign({ id: 'L' + (1000 + D.seq), phone: '+91 90000 ' + String(10000 + D.seq * 37).slice(-5), stage: 'New', checks: {}, rep: repFor(D.seq), advisor: null, deal: null, acts: [] }, o); }
 function repFor(n) { const reps = STAFF.filter(s => s.role === 'Inside Sales Rep'); return (reps[n % reps.length] || STAFF[0]).id; }
 function act(L, text, by, at) { L.acts.unshift({ at: at || now(), text, by: by || '' }); }
 function logA(tag, text, at) { D.log.unshift({ tag, text, at: at || now() }); D.log = D.log.slice(0, 12); }
+/* qualifying a lead converts it into a deal owned by the Fleet Advisor for its city */
 function qualify(L, at, silent) {
   L.stage = 'Qualified';
   const adv = STAFF.find(s => s.role === 'Fleet Advisor' && s.city === L.city) || STAFF.find(s => s.role === 'Fleet Advisor') || STAFF[0];
-  L.advisor = adv.id;
-  act(L, 'Stage → Qualified · auto-assigned to ' + adv.name + ' (' + L.city + ')', L.rep, at);
-  if (!silent) logA('Workflow', L.name + ' qualified → assigned to ' + adv.name);
+  L.advisor = adv.id; D.dseq++;
+  L.deal = { id: 'D' + (2000 + D.dseq), stage: 'Demo', created: at || now() };
+  act(L, 'Qualified → converted to deal ' + L.deal.id + ' · assigned to ' + adv.name + ' (' + L.city + ')', L.rep, at);
+  if (!silent) logA('Workflow', L.name + ' qualified → deal ' + L.deal.id + ' for ' + adv.name);
   return adv;
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) {} }
@@ -351,22 +360,28 @@ const ini = n => n.split(' ').map(x => x[0]).join('').slice(0, 2).toUpperCase();
 function money(x) { x = +x || 0; if (x >= 1e7) return '₹' + (x / 1e7).toFixed(2) + ' Cr'; if (x >= 1e5) return '₹' + (x / 1e5).toFixed(1) + ' L'; return '₹' + Math.round(x).toLocaleString('en-IN'); }
 function ago(t) { const m = Math.max(0, Math.round((now() - t) / 6e4)); if (m < 60) return m + ' min ago'; const h = Math.round(m / 60); if (h < 24) return h + ' h ago'; return Math.round(h / 24) + ' d ago'; }
 const fmtD = t => new Date(t).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
-const score = L => 20 + (L.stage !== 'New' ? 20 : 0) + CHECKS.filter(([k]) => L.checks[k]).length * 15;
+const score = L => 20 + (L.firstCall ? 20 : 0) + CHECKS.filter(([k]) => L.checks[k]).length * 15;
 const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
 function toast(t) { $$('.toast').forEach(x => x.remove()); const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 3200); }
 const scoreChip = L => { const s = score(L); return `<span class="score ${s >= 70 ? '' : s >= 45 ? 'mid' : 'low'}">${s}<i><b style="width:${s}%"></b></i></span>`; };
-const pill = L => `<span class="pill s-${L.stage}">${L.stage}</span>`;
-const isDeal = L => IDX(L.stage) >= 2 && L.advisor;
+const pill = s => `<span class="pill s-${s}">${s}</span>`;
+const isDeal = L => !!L.deal;
+const sum = a => a.reduce((t, l) => t + l.value, 0);
 
 /* ---------------- roles & navigation ---------------- */
-const ROLE = { admin: ['dashboard', 'leads', 'campaigns', 'integrations', 'masters'], head: ['dashboard', 'leads', 'campaigns', 'integrations'], rep: ['dashboard', 'leads', 'integrations'], adv: ['dashboard', 'leads'] };
-const NAMES = { dashboard: 'Dashboard', leads: 'Leads', campaigns: 'Campaigns', integrations: 'Integrations', masters: 'Masters' };
+const ROLE = {
+  admin: ['dashboard', 'leads', 'deals', 'campaigns', 'integrations', 'masters'],
+  head: ['dashboard', 'leads', 'deals', 'campaigns', 'integrations'],
+  rep: ['dashboard', 'leads', 'integrations'],
+  adv: ['dashboard', 'deals']
+};
+const NAMES = { dashboard: 'Dashboard', leads: 'Leads', deals: 'Deals', campaigns: 'Campaigns', integrations: 'Integrations', masters: 'Masters' };
 let role = 'admin';
-const visible = () => role === 'adv' ? D.leads.filter(l => l.advisor === 'u4') : D.leads;
+const dealsOf = () => D.leads.filter(l => l.deal && (role !== 'adv' || l.advisor === 'u4'));
 function route() {
   let r = (location.hash || '#dashboard').slice(1);
   if (!ROLE[role].includes(r)) r = 'dashboard';
-  $('#tabs').innerHTML = ROLE[role].map(k => `<button class="tab${k === r ? ' on' : ''}" data-go="${k}">${k === 'leads' && role === 'adv' ? 'My deals' : NAMES[k]}</button>`).join('');
+  $('#tabs').innerHTML = ROLE[role].map(k => `<button class="tab${k === r ? ' on' : ''}" data-go="${k}">${k === 'deals' && role === 'adv' ? 'My deals' : NAMES[k]}</button>`).join('');
   $$('#tabs [data-go]').forEach(b => b.onclick = () => { location.hash = b.dataset.go; });
   PAGES[r]($('#main'));
   document.title = NAMES[r] + ' · Ampora EV (mockup)';
@@ -375,60 +390,84 @@ function route() {
 /* ---------------- pages ---------------- */
 const PAGES = {};
 PAGES.dashboard = m => {
-  const V = visible(), adv = role === 'adv';
+  const adv = role === 'adv', ALL = D.leads, deals = dealsOf();
   const since = now() - 30 * DAY;
-  const deals = V.filter(isDeal), open = deals.filter(l => !CLOSED(l.stage)), won = deals.filter(l => l.stage === 'Won'), closed = deals.filter(l => CLOSED(l.stage));
-  const calls = V.map(l => l.firstCall).filter(Boolean).sort((a, b) => a - b), med = calls.length ? calls[Math.floor(calls.length / 2)] : 0;
-  const reached = s => V.filter(l => l.stage !== 'Lost' ? IDX(l.stage) >= IDX(s) : false).length;
-  const funnelStages = adv ? ['Qualified', 'Demo', 'Order', 'Won'] : ['New', 'Contacted', 'Qualified', 'Demo', 'Order', 'Won'];
-  const fun = funnelStages.map(s => [s, s === 'New' ? V.length : reached(s)]);
-  const bySrc = SRC.map(s => [s, V.filter(l => l.source === s).length, V.filter(l => l.source === s && isDeal(l)).length]).sort((a, b) => b[1] - a[1]);
+  const open = deals.filter(l => !DCLOSED(l.deal.stage)), won = deals.filter(l => l.deal.stage === 'Won'), closed = deals.filter(l => DCLOSED(l.deal.stage));
+  const calls = ALL.map(l => l.firstCall).filter(Boolean).sort((a, b) => a - b), med = calls.length ? calls[Math.floor(calls.length / 2)] : 0;
+  const reached = s => deals.filter(l => l.deal.stage !== 'Lost' && DI(l.deal.stage) >= DI(s)).length;
+  const fun = adv
+    ? [['My deals', deals.length], ['Quote', reached('Quote')], ['Order', reached('Order')], ['Won', reached('Won')]]
+    : [['New lead', ALL.length], ['Contacted', ALL.filter(l => l.firstCall).length], ['Qualified → deal', deals.length], ['Quote', reached('Quote')], ['Order', reached('Order')], ['Won', reached('Won')]];
+  const top = Math.max(fun[0][1], 1);
+  const bySrc = SRC.map(s => [s, ALL.filter(l => l.source === s).length, ALL.filter(l => l.source === s && isDeal(l)).length]).sort((a, b) => b[1] - a[1]);
   const maxS = Math.max(...bySrc.map(x => x[1]), 1);
-  const waiting = V.filter(l => l.stage === 'New');
+  const waiting = ALL.filter(l => l.stage === 'New');
   m.innerHTML = `
-  <div class="ph"><div><h1>${adv ? 'My deals' : 'Sales overview'}</h1><p>${adv ? 'Signed in as Rohan Das, Fleet Advisor (Bengaluru).' : 'How leads are contacted, qualified and turned into won deals.'}</p></div>
+  <div class="ph"><div><h1>${adv ? 'My deals' : 'Sales overview'}</h1><p>${adv ? 'Signed in as Rohan Das, Fleet Advisor (Bengaluru).' : 'Leads are worked until they qualify, then they become deals.'}</p></div>
     ${adv ? '' : '<button class="btn" id="add">+ New lead</button>'}</div>
   <div class="grid g4">
     ${adv ? `<div class="card kpi"><div class="l">My deals</div><div class="v">${deals.length}</div><div class="s">${open.length} open</div></div>`
-      : `<div class="card kpi"><div class="l">Leads · last 30 days</div><div class="v">${V.filter(l => l.created >= since).length}</div><div class="s"><b>${pct(deals.length, V.length)}%</b> reach Qualified</div></div>`}
-    <div class="card kpi"><div class="l">Open pipeline</div><div class="v">${money(open.reduce((a, l) => a + l.value, 0))}</div><div class="s">${open.length} deals in Qualified → Order</div></div>
-    <div class="card kpi"><div class="l">Won</div><div class="v">${money(won.reduce((a, l) => a + l.value, 0))}</div><div class="s">${won.length} deals · win rate <b>${pct(won.length, closed.length)}%</b></div></div>
-    ${adv ? `<div class="card kpi"><div class="l">Orders to deliver</div><div class="v">${deals.filter(l => l.stage === 'Order').length}</div><div class="s">${deals.filter(l => l.stage === 'Demo').length} in Demo</div></div>`
+      : `<div class="card kpi"><div class="l">Leads · last 30 days</div><div class="v">${ALL.filter(l => l.created >= since).length}</div><div class="s"><b>${pct(deals.length, ALL.length)}%</b> become deals</div></div>`}
+    <div class="card kpi"><div class="l">Open deals</div><div class="v">${money(sum(open))}</div><div class="s">${open.length} deals in Demo → Order</div></div>
+    <div class="card kpi"><div class="l">Won</div><div class="v">${money(sum(won))}</div><div class="s">${won.length} deals · win rate <b>${pct(won.length, closed.length)}%</b></div></div>
+    ${adv ? `<div class="card kpi"><div class="l">Orders to deliver</div><div class="v">${deals.filter(l => l.deal.stage === 'Order').length}</div><div class="s">${deals.filter(l => l.deal.stage === 'Quote').length} quotes out</div></div>`
       : `<div class="card kpi"><div class="l">Speed to lead (median)</div><div class="v">${med} min</div><div class="s">target <b>15 min</b></div></div>`}
   </div>
   <div class="grid g2" style="margin-top:16px">
-    <div class="card"><h3>${adv ? 'My funnel' : 'Lead → deal funnel'} <span>by stage reached</span></h3><div class="bars funnel">${fun.map(([k, n]) => `<div class="bar"><span>${k}</span><span class="t"><i style="width:${pct(n, Math.max(fun[0][1], 1))}%"></i></span><span class="n">${n}<small>${pct(n, Math.max(fun[0][1], 1))}%</small></span></div>`).join('')}</div></div>
-    ${adv ? `<div class="card"><h3>Next up <span>${open.length} open</span></h3><div class="list">${open.slice(0, 6).map(l => `<div class="row" data-open="${l.id}" style="cursor:pointer"><span class="av">${ini(l.name)}</span><div class="grow"><b>${esc(l.company)}</b><small>${esc(l.vehicle)} · ${money(l.value)}</small></div>${pill(l)}</div>`).join('') || '<div class="empty">No open deals</div>'}</div></div>`
-      : `<div class="card"><h3>Waiting for a first call <span>${waiting.length}</span></h3><div class="list">${waiting.slice(0, 6).map(l => `<div class="row"><span class="av">${ini(l.name)}</span><div class="grow"><b>${esc(l.name)}</b><small>${esc(l.source)} · ${ago(l.created)}</small></div><button class="btn sm" data-call="${l.id}">Log call</button></div>`).join('') || '<div class="empty">Every new lead has been called 👍</div>'}</div></div>`}
+    <div class="card"><h3>${adv ? 'My deal funnel' : 'Lead → deal funnel'} <span>by stage reached</span></h3><div class="bars funnel">${fun.map(([k, n]) => `<div class="bar"><span>${k}</span><span class="t"><i style="width:${pct(n, top)}%"></i></span><span class="n">${n}<small>${pct(n, top)}%</small></span></div>`).join('')}</div></div>
+    ${adv ? `<div class="card"><h3>Next up <span>${open.length} open</span></h3><div class="list">${open.slice(0, 6).map(l => `<div class="row" data-deal="${l.id}" style="cursor:pointer"><span class="av">${ini(l.company)}</span><div class="grow"><b>${esc(l.company)}</b><small>${l.deal.id} · ${esc(l.vehicle)} · ${money(l.value)}</small></div>${pill(l.deal.stage)}</div>`).join('') || '<div class="empty">No open deals</div>'}</div></div>`
+      : `<div class="card"><h3>Leads waiting for a first call <span>${waiting.length}</span></h3><div class="list">${waiting.slice(0, 6).map(l => `<div class="row"><span class="av">${ini(l.name)}</span><div class="grow"><b>${esc(l.name)}</b><small>${esc(l.source)} · ${ago(l.created)}</small></div><button class="btn sm" data-call="${l.id}">Log call</button></div>`).join('') || '<div class="empty">Every new lead has been called 👍</div>'}</div></div>`}
   </div>
-  ${adv ? '' : `<div class="card" style="margin-top:16px"><h3>Leads by source <span>bar = all leads · number = reached Qualified</span></h3><div class="bars">${bySrc.map(([s, n, k]) => `<div class="bar"><span>${s}</span><span class="t"><i style="width:${pct(n, maxS)}%"></i></span><span class="n">${n}<small>${k} qualified</small></span></div>`).join('')}</div></div>`}`;
+  ${adv ? '' : `<div class="card" style="margin-top:16px"><h3>Leads by source <span>bar = all leads · number = became deals</span></h3><div class="bars">${bySrc.map(([s, n, k]) => `<div class="bar"><span>${esc(s)}</span><span class="t"><i style="width:${pct(n, maxS)}%"></i></span><span class="n">${n}<small>${k} deals</small></span></div>`).join('')}</div></div>`}`;
   bindCommon(m);
 };
 
+/* Leads module: New → Contacted → Qualified (becomes a deal) or Disqualified */
 let LF = { stage: 'All', source: '', q: '' };
 PAGES.leads = m => {
-  const V = visible(), adv = role === 'adv';
-  const stages = adv ? ['All', 'Qualified', 'Demo', 'Order', 'Won', 'Lost'] : ['All'].concat(STAGES);
-  if (!stages.includes(LF.stage)) LF.stage = 'All';
+  const V = D.leads, stages = ['All'].concat(LSTAGES);
   const rows = V.filter(l => (LF.stage === 'All' || l.stage === LF.stage) && (!LF.source || l.source === LF.source) && (!LF.q || (l.name + ' ' + l.company + ' ' + l.phone).toLowerCase().includes(LF.q.toLowerCase())));
   const cnt = s => V.filter(l => s === 'All' || l.stage === s).length;
   m.innerHTML = `
-  <div class="ph"><div><h1>${adv ? 'My deals' : 'Leads'}</h1><p>One stage per lead, from New to Won. Click a row to work on it.</p></div>${adv ? '' : '<button class="btn" id="add">+ New lead</button>'}</div>
+  <div class="ph"><div><h1>Leads</h1><p>Inside Sales Reps work each lead from New to Qualified. A qualified lead becomes a deal.</p></div><button class="btn" id="add">+ New lead</button></div>
   <div class="filters">
     <div class="seg">${stages.map(s => `<button data-st="${s}" class="${LF.stage === s ? 'on' : ''}">${s}<em>${cnt(s)}</em></button>`).join('')}</div>
-    <select class="sel" id="fs"><option value="">All sources</option>${SRC.map(s => `<option${LF.source === s ? ' selected' : ''}>${s}</option>`).join('')}</select>
+    <select class="sel" id="fs"><option value="">All sources</option>${SRC.map(s => `<option${LF.source === s ? ' selected' : ''}>${esc(s)}</option>`).join('')}</select>
     <input class="inp search" id="fq" placeholder="Search name, company or phone…" value="${esc(LF.q)}" />
   </div>
-  <div class="tbl-wrap"><table><thead><tr><th>Lead</th><th>Stage</th><th>Vehicle</th><th>Score</th><th>Source</th><th>City</th><th>Owner</th><th>Created</th></tr></thead>
-  <tbody>${rows.map(l => `<tr data-open="${l.id}"><td><b>${esc(l.name)}</b><small>${esc(l.company)}</small></td><td>${pill(l)}</td><td>${esc(l.vehicle)}<small>${money(l.value)}</small></td><td>${scoreChip(l)}</td><td>${esc(l.source)}</td><td>${esc(l.city)}</td><td>${esc(who(l.advisor || l.rep))}<small>${l.advisor ? 'Fleet Advisor' : 'Inside Sales Rep'}</small></td><td>${fmtD(l.created)}</td></tr>`).join('') || '<tr><td colspan="8" class="empty">No leads match these filters</td></tr>'}</tbody></table></div>`;
+  <div class="tbl-wrap"><table><thead><tr><th>Lead</th><th>Lead stage</th><th>Vehicle</th><th>Score</th><th>Source</th><th>City</th><th>Inside sales</th><th>Created</th></tr></thead>
+  <tbody>${rows.map(l => `<tr data-open="${l.id}"><td><b>${esc(l.name)}</b><small>${esc(l.company)}</small></td><td>${pill(l.stage)}${l.deal ? `<small>→ deal ${l.deal.id} · ${l.deal.stage}</small>` : ''}</td><td>${esc(l.vehicle)}<small>${money(l.value)}</small></td><td>${scoreChip(l)}</td><td>${esc(l.source)}</td><td>${esc(l.city)}</td><td>${esc(who(l.rep))}</td><td>${fmtD(l.created)}</td></tr>`).join('') || '<tr><td colspan="8" class="empty">No leads match these filters</td></tr>'}</tbody></table></div>`;
   $$('[data-st]', m).forEach(b => b.onclick = () => { LF.stage = b.dataset.st; PAGES.leads(m); });
   $('#fs', m).onchange = e => { LF.source = e.target.value; PAGES.leads(m); };
   const fq = $('#fq', m); fq.oninput = () => { LF.q = fq.value; const p = fq.selectionStart; PAGES.leads(m); const n = $('#fq'); n.focus(); n.setSelectionRange(p, p); };
   bindCommon(m);
 };
 
+/* Deals module: Demo → Quote → Order → Won or Lost */
+let DF = { stage: 'All', adv: '', q: '' };
+PAGES.deals = m => {
+  const adv = role === 'adv', V = dealsOf(), stages = ['All'].concat(DSTAGES);
+  const rows = V.filter(l => (DF.stage === 'All' || l.deal.stage === DF.stage) && (adv || !DF.adv || l.advisor === DF.adv) && (!DF.q || (l.deal.id + ' ' + l.name + ' ' + l.company).toLowerCase().includes(DF.q.toLowerCase())));
+  const cnt = s => V.filter(l => s === 'All' || l.deal.stage === s).length;
+  const sv = s => V.filter(l => l.deal.stage === s);
+  m.innerHTML = `
+  <div class="ph"><div><h1>${adv ? 'My deals' : 'Deals'}</h1><p>A lead becomes a deal when it's qualified. Fleet Advisors take it from Demo to Won.</p></div></div>
+  <div class="grid g4" style="margin-bottom:16px">${['Demo', 'Quote', 'Order', 'Won'].map(s => `<div class="card kpi"><div class="l">${s}</div><div class="v">${money(sum(sv(s)))}</div><div class="s">${sv(s).length} deals</div></div>`).join('')}</div>
+  <div class="filters">
+    <div class="seg">${stages.map(s => `<button data-ds="${s}" class="${DF.stage === s ? 'on' : ''}">${s}<em>${cnt(s)}</em></button>`).join('')}</div>
+    ${adv ? '' : `<select class="sel" id="fa"><option value="">All advisors</option>${STAFF.filter(s => s.role === 'Fleet Advisor').map(s => `<option value="${s.id}"${DF.adv === s.id ? ' selected' : ''}>${esc(s.name)}</option>`).join('')}</select>`}
+    <input class="inp search" id="dq" placeholder="Search deal, company or contact…" value="${esc(DF.q)}" />
+  </div>
+  <div class="tbl-wrap"><table><thead><tr><th>Deal</th><th>Deal stage</th><th>Vehicle</th><th>Contact</th><th>Fleet Advisor</th><th>City</th><th>Source</th><th class="num">Age</th></tr></thead>
+  <tbody>${rows.map(l => `<tr data-deal="${l.id}"><td><b>${esc(l.company)}</b><small>${l.deal.id}</small></td><td>${pill(l.deal.stage)}</td><td>${esc(l.vehicle)}<small>${money(l.value)}</small></td><td>${esc(l.name)}<small>${esc(l.phone)}</small></td><td>${esc(who(l.advisor))}</td><td>${esc(l.city)}</td><td>${esc(l.source)}</td><td class="num">${Math.max(0, Math.round((now() - l.deal.created) / DAY))} d</td></tr>`).join('') || '<tr><td colspan="8" class="empty">No deals match these filters</td></tr>'}</tbody></table></div>`;
+  $$('[data-ds]', m).forEach(b => b.onclick = () => { DF.stage = b.dataset.ds; PAGES.deals(m); });
+  const fa = $('#fa', m); if (fa) fa.onchange = e => { DF.adv = e.target.value; PAGES.deals(m); };
+  const dq = $('#dq', m); dq.oninput = () => { DF.q = dq.value; const p = dq.selectionStart; PAGES.deals(m); const n = $('#dq'); n.focus(); n.setSelectionRange(p, p); };
+  bindCommon(m);
+};
+
 PAGES.campaigns = m => {
-  const rows = CAMPS.map(c => { const ls = D.leads.filter(l => l.camp === c.id), w = ls.filter(l => l.stage === 'Won'); const rev = w.reduce((a, l) => a + l.value, 0); return { c, n: ls.length, q: ls.filter(isDeal).length, w: w.length, rev, roas: rev / c.spend }; });
+  const rows = CAMPS.map(c => { const ls = D.leads.filter(l => l.camp === c.id), w = ls.filter(l => l.deal && l.deal.stage === 'Won'); const rev = sum(w); return { c, n: ls.length, q: ls.filter(isDeal).length, w: w.length, rev, roas: rev / c.spend }; });
   const tot = rows.reduce((a, r) => ({ s: a.s + r.c.spend, n: a.n + r.n, rev: a.rev + r.rev }), { s: 0, n: 0, rev: 0 });
   const maxR = Math.max(...rows.map(r => r.roas), 1);
   m.innerHTML = `
@@ -436,10 +475,10 @@ PAGES.campaigns = m => {
   <div class="grid g3">
     <div class="card kpi"><div class="l">Marketing spend</div><div class="v">${money(tot.s)}</div><div class="s">${CAMPS.length} campaigns</div></div>
     <div class="card kpi"><div class="l">Cost per lead</div><div class="v">${money(tot.s / Math.max(tot.n, 1))}</div><div class="s">${tot.n} leads</div></div>
-    <div class="card kpi"><div class="l">Return on spend</div><div class="v">${(tot.rev / tot.s).toFixed(1)}×</div><div class="s">${money(tot.rev)} won revenue</div></div>
+    <div class="card kpi"><div class="l">Return on spend</div><div class="v">${(tot.rev / Math.max(tot.s, 1)).toFixed(1)}×</div><div class="s">${money(tot.rev)} won revenue</div></div>
   </div>
   <div class="grid" style="margin-top:16px">
-    <div class="tbl-wrap"><table style="min-width:720px"><thead><tr><th>Campaign</th><th>Managed by</th><th class="num">Spend</th><th class="num">Leads</th><th class="num">Qualified</th><th class="num">Won</th><th class="num">ROAS</th></tr></thead>
+    <div class="tbl-wrap"><table style="min-width:720px"><thead><tr><th>Campaign</th><th>Managed by</th><th class="num">Spend</th><th class="num">Leads</th><th class="num">Deals</th><th class="num">Won</th><th class="num">ROAS</th></tr></thead>
     <tbody>${rows.map(r => `<tr><td><b>${esc(r.c.name)}</b><small>${esc(r.c.source)}</small></td><td>${mby(r.c)}</td><td class="num">${money(r.c.spend)}</td><td class="num">${r.n}</td><td class="num">${r.q}</td><td class="num">${r.w}<small>${money(r.rev)}</small></td><td class="num"><b>${r.roas.toFixed(1)}×</b></td></tr>`).join('')}</tbody></table></div>
     <div class="card"><h3>Return on spend <span>won revenue ÷ spend</span></h3><div class="bars">${rows.slice().sort((a, b) => b.roas - a.roas).map(r => `<div class="bar"><span>${esc(r.c.name)}</span><span class="t"><i style="width:${pct(r.roas, maxR)}%"></i></span><span class="n">${r.roas.toFixed(1)}×</span></div>`).join('')}</div></div>
   </div>`;
@@ -497,7 +536,7 @@ const MASTERS = {
       { k: 'name', label: 'Full name', req: true, ph: 'e.g. Fathima Basheer' },
       { k: 'email', label: 'Email (Creator login)', type: 'email', req: true, ph: 'name@ampora-ev.example' },
       { k: 'role', label: 'Role', type: 'select', options: ['Inside Sales Rep', 'Fleet Advisor', 'Sales Head', 'Marketing', 'Admin'] },
-      { k: 'city', label: 'City', type: 'select', options: CITY, show: v => v.role === 'Fleet Advisor', help: 'Qualified leads from this city are auto-assigned to this advisor.' }
+      { k: 'city', label: 'City', type: 'select', options: CITY, show: v => v.role === 'Fleet Advisor', help: 'Deals from this city are auto-assigned to this advisor.' }
     ],
     add: v => { if (dup(STAFF, v.name.trim())) return 'This user already exists'; STAFF.push({ id: uid('u'), name: v.name.trim(), email: v.email.trim(), role: v.role, city: v.role === 'Fleet Advisor' ? v.city : undefined }); return v.name.trim(); }
   },
@@ -548,16 +587,17 @@ PAGES.masters = m => {
   <div class="filters"><div class="seg">${Object.keys(MASTERS).map(k => `<button data-mt="${k}" class="${k === MT ? 'on' : ''}">${MASTERS[k].label}<em>${MASTERS[k].list().length}</em></button>`).join('')}</div></div>
   <div class="tbl-wrap"><table style="min-width:560px"><thead><tr>${M.head.map(h => `<th>${h}</th>`).join('')}<th style="width:80px"></th></tr></thead>
   <tbody>${L.map((x, i) => `<tr>${M.cells(x).map(c => `<td>${c}</td>`).join('')}<td class="num">${M.used(x) ? '<span class="inuse" title="In use, so it can\'t be removed">in use</span>' : `<button class="ibtn del" data-del="${i}" aria-label="Remove" title="Remove">✕</button>`}</td></tr>`).join('') || `<tr><td colspan="${M.head.length + 1}" class="empty">Nothing here yet</td></tr>`}</tbody></table></div>
-  <p class="hint" style="margin-top:12px">Records used by leads or campaigns can't be removed. New entries show up straight away in the lead and campaign forms.</p>`;
+  <p class="hint" style="margin-top:12px">Records used by leads, deals or campaigns can't be removed. New entries show up straight away in the forms.</p>`;
   $$('[data-mt]', m).forEach(b => b.onclick = () => { MT = b.dataset.mt; PAGES.masters(m); });
   $$('[data-del]', m).forEach(b => b.onclick = () => { const x = L.splice(+b.dataset.del, 1)[0]; save(); toast('Removed ' + (typeof x === 'string' ? x : x.name || x.m)); PAGES.masters(m); });
   $('#addM', m).onclick = () => openForm('Add ' + M.one, M.fields(), v => { const r = M.add(v); if (r && /already/.test(r)) return r; logA('Masters', M.label + ': added ' + r); toast('Added ' + r); }, 'Add ' + M.one);
 };
 
+/* ---------------- integrations ---------------- */
 const INTS = [
   ['🔄', 'Zoho CRM', 'Two-way sync. Ad, website and WhatsApp leads land in CRM and are pushed here in real time; won deals close the CRM deal.', 'crm', 'Simulate CRM lead'],
   ['🌐', 'Website & landing pages', 'Enquiry forms post to CRM with the campaign attached, so every lead is traced to its ad spend.', 'web', 'Simulate form'],
-  ['📱', 'Creator mobile app', 'The same app on Android (APK) and iOS, so advisors update deal stages from the field.', 'mob', 'Simulate update'],
+  ['📱', 'Creator mobile app', 'The same app on Android (APK) and iOS, so advisors move deals forward from the field.', 'mob', 'Simulate update'],
   ['💬', 'WhatsApp (WATI)', 'Template messages and broadcasts; delivery, read status and replies are logged on the lead.', 'wa', 'Simulate reply'],
   ['☎', 'Cloud calling', 'Click-to-call from a lead. Call webhooks log status and duration against the lead.', 'call', 'Simulate call'],
   ['📄', 'Google Sheets', 'Event teams keep using a sheet; new rows become leads every 5 minutes.', 'sheet', 'Sync now']
@@ -565,7 +605,7 @@ const INTS = [
 PAGES.integrations = m => {
   const last = n => { const x = D.log.find(y => y.tag === n); return x ? 'Last: ' + ago(x.at) : 'Ready'; };
   m.innerHTML = `
-  <div class="ph"><div><h1>Integrations</h1><p>The systems connected to this Creator app. Here they're simulated: try a button and watch the leads and the log update.</p></div></div>
+  <div class="ph"><div><h1>Integrations</h1><p>The systems connected to this Creator app. Here they're simulated: try a button and watch the leads, deals and the log update.</p></div></div>
   <div class="grid g3">${INTS.map(([ic, n, d, k, b]) => `<div class="card int"><div class="hd"><span class="ic">${ic}</span><div><b>${n}</b><span class="on">Connected</span></div></div><p>${d}</p><div class="acts"><small>${last(n)}</small><button class="btn ghost sm" data-sim="${k}">${b}</button></div></div>`).join('')}</div>
   <div class="card log" style="margin-top:16px"><h3>Automation log <span>latest first</span></h3><div class="list">${D.log.map(x => `<div class="row"><span class="tag">${esc(x.tag)}</span><div class="grow">${esc(x.text)}</div><small style="color:var(--muted)">${ago(x.at)}</small></div>`).join('')}</div></div>`;
   $$('[data-sim]', m).forEach(b => b.onclick = () => { SIM[b.dataset.sim](); save(); PAGES.integrations(m); });
@@ -577,70 +617,96 @@ function newLead(src, extra) {
   D.leads.unshift(L); return L;
 }
 const SIM = {
-  crm() { const L = newLead(SRC[D.seq % 4]); act(L, 'Synced from Zoho CRM (' + L.source + ')', 'Zoho CRM'); logA('Zoho CRM', L.name + ' synced from ' + L.source + ' → ' + who(L.rep)); toast(L.name + ' synced from Zoho CRM'); },
+  crm() { const L = newLead(SRC[D.seq % Math.min(4, SRC.length)]); act(L, 'Synced from Zoho CRM (' + L.source + ')', 'Zoho CRM'); logA('Zoho CRM', L.name + ' synced from ' + L.source + ' → ' + who(L.rep)); toast(L.name + ' synced from Zoho CRM'); },
   web() { const L = newLead('Website'); logA('Website & landing pages', 'Enquiry form: ' + L.name + ' (' + L.vehicle + ')'); toast('New website enquiry: ' + L.name); },
-  mob() { const L = D.leads.find(l => l.stage === 'Demo'); if (!L) return toast('No deal in Demo right now'); setStage(L, 'Order', ' (mobile app)'); logA('Creator mobile app', who(L.advisor) + ' moved ' + L.company + ' to Order'); toast(L.company + ' → Order (mobile app)'); },
+  mob() {
+    const L = D.leads.find(l => l.deal && l.deal.stage === 'Quote') || D.leads.find(l => l.deal && l.deal.stage === 'Demo');
+    if (!L) return toast('No open deal in Demo or Quote right now');
+    const next = DSTAGES[DI(L.deal.stage) + 1]; setDeal(L, next, ' (mobile app)');
+    logA('Creator mobile app', who(L.advisor) + ' moved deal ' + L.deal.id + ' to ' + next); toast(L.deal.id + ' → ' + next + ' (mobile app)');
+  },
   wa() { const L = D.leads.find(l => l.stage === 'Contacted') || D.leads[0]; act(L, 'WhatsApp reply: “Please share the EMI options”', L.name); logA('WhatsApp (WATI)', 'Reply from ' + L.name + ' logged on the lead'); toast('WhatsApp reply from ' + L.name); },
   call() { const L = D.leads.find(l => l.stage === 'New'); if (!L) return toast('Every new lead has been called'); logCall(L); logA('Cloud calling', 'Call to ' + L.name + ' · answered · 3m 12s'); },
   sheet() { const a = newLead('Event'), b = newLead('Event'); logA('Google Sheets', 'Expo sheet synced · 2 new leads (' + a.name + ', ' + b.name + ')'); toast('Google Sheet synced · 2 new leads'); }
 };
-function logCall(L) { L.stage = 'Contacted'; L.firstCall = Math.max(1, Math.round((now() - L.created) / 6e4)); act(L, 'Stage → Contacted · call connected', L.rep); save(); toast('Call logged for ' + L.name); }
-function setStage(L, s, note) {
-  if (s === 'Won') logA('Workflow', L.company + ' won · delivery task created and Zoho CRM deal closed');
-  L.stage = s; act(L, 'Stage → ' + s + (note || ''), L.advisor || L.rep);
+function logCall(L) { L.stage = 'Contacted'; L.firstCall = Math.max(1, Math.round((now() - L.created) / 6e4)); act(L, 'Lead → Contacted · call connected', L.rep); save(); toast('Call logged for ' + L.name); }
+function setDeal(L, s, note) {
+  if (s === 'Won') logA('Workflow', L.company + ' won (' + L.deal.id + ') · delivery task created and Zoho CRM deal closed');
+  L.deal.stage = s; act(L, 'Deal ' + L.deal.id + ' → ' + s + (note || ''), L.advisor);
 }
 
-/* ---------------- lead panel ---------------- */
+/* ---------------- side panel: lead or deal ---------------- */
+let OPEN = null;
+const activity = L => `<div><h4>Activity</h4><div class="tl">${L.acts.map(a => `<div>${esc(a.text)}<small>${fmtD(a.at)} · ${ago(a.at)}${a.by ? ' · ' + esc(who(a.by) !== '–' ? who(a.by) : a.by) : ''}</small></div>`).join('') || '<div>No activity yet</div>'}</div></div>`;
+const stepBar = (list, cur, can, lost) => `<div class="steps">${list.map(t => `<button data-stage="${t}" class="${t === cur ? 'cur' : (!lost && list.indexOf(t) < list.indexOf(cur) ? 'done' : '')}"${can(t) ? '' : ' disabled'}>${t}</button>`).join('')}</div>`;
+function showPanel(html) { const dr = $('#drawer'); dr.innerHTML = html; $('#scrim').classList.add('on'); dr.classList.add('on'); $('#dx').onclick = closeLead; return dr; }
+function refresh() { save(); route(); if (OPEN) (OPEN[0] === 'lead' ? openLead : openDeal)(OPEN[1]); }
+
 function openLead(id) {
   const L = D.leads.find(l => l.id === id); if (!L) return;
-  const s = score(L), allOk = CHECKS.every(([k]) => L.checks[k]);
-  // which stage buttons can be clicked: New → Contacted needs a call; → Qualified needs the checklist
-  const can = t => {
-    if (t === L.stage) return false;
-    if (t === 'Lost') return !CLOSED(L.stage);
-    if (t === 'New') return false;
-    if (t === 'Contacted') return L.stage === 'New';
-    if (t === 'Qualified') return L.stage === 'Contacted' && allOk;
-    return IDX(L.stage) >= 2 && !CLOSED(L.stage) && IDX(t) > IDX(L.stage);
-  };
-  const dr = $('#drawer');
-  dr.innerHTML = `
-  <div class="dh"><button class="ibtn x" id="dx" aria-label="Close">✕</button>${pill(L)}
+  OPEN = ['lead', id];
+  const s = score(L), allOk = CHECKS.every(([k]) => L.checks[k]), done = LCLOSED(L.stage);
+  const can = t => t === 'Contacted' ? L.stage === 'New' : t === 'Qualified' ? L.stage === 'Contacted' && allOk : false;
+  const dr = showPanel(`
+  <div class="dh"><button class="ibtn x" id="dx" aria-label="Close">✕</button><span class="kind">Lead ${L.id}</span> ${pill(L.stage)}
     <h2>${esc(L.name)}</h2><div style="color:var(--muted)">${esc(L.company)} · ${esc(L.phone)}</div></div>
   <div class="db">
-    <div><h4>Stage</h4><div class="steps">${STAGES.slice(0, 6).map(t => `<button data-stage="${t}" class="${t === L.stage ? 'cur' : (L.stage !== 'Lost' && IDX(t) < IDX(L.stage) ? 'done' : '')}"${can(t) ? '' : ' disabled'}>${t}</button>`).join('')}</div>
-      ${L.stage === 'Lost' ? '<div class="lost-tag">✕ Lost: this lead is closed</div>' : ''}
-      <p class="hint">${L.stage === 'New' ? 'Log the first call to move to Contacted.' : L.stage === 'Contacted' ? (allOk ? 'Checklist complete: move to Qualified to auto-assign a Fleet Advisor.' : 'Tick all four checklist items to qualify.') : CLOSED(L.stage) ? 'This deal is closed.' : 'Move the deal forward as it progresses.'}</p>
-      ${CLOSED(L.stage) ? '' : '<div class="lostbtn"><span class="hint" style="margin:0">Customer not buying?</span><button class="btn ghost sm" data-stage="Lost">✕ Mark as lost</button></div>'}</div>
+    <div><h4>Lead stage</h4>${stepBar(LSTAGES.slice(0, 3), L.stage, can, L.stage === 'Disqualified')}
+      ${L.stage === 'Disqualified' ? '<div class="lost-tag">✕ Disqualified: this lead is closed</div>' : ''}
+      <p class="hint">${L.stage === 'New' ? 'Log the first call to move to Contacted.' : L.stage === 'Contacted' ? (allOk ? 'Checklist complete: qualify it to create a deal and assign a Fleet Advisor.' : 'Tick all four checklist items to qualify.') : L.stage === 'Qualified' ? 'Qualified leads become deals.' : 'This lead is closed.'}</p>
+      ${done ? '' : '<div class="lostbtn"><span class="hint" style="margin:0">Not a fit?</span><button class="btn ghost sm" data-stage="Disqualified">✕ Disqualify</button></div>'}</div>
+    ${L.deal ? `<div class="convert"><span>Converted to deal <b>${L.deal.id}</b></span>${pill(L.deal.stage)}<button class="btn sm" id="goDeal"${ROLE[role].includes('deals') ? '' : ' hidden'}>Open deal →</button></div>` : ''}
     <div class="bigscore"><div class="ring" style="--p:${s}"><b>${s}</b></div><div><b style="font:800 15px var(--display)">Lead score</b><div style="color:var(--muted);font-size:13px">Profile 20 · first call 20 · 15 per checklist item. 70+ is sales-ready.</div></div></div>
     <div><h4>Qualification checklist</h4>${CHECKS.map(([k, t]) => `<label class="check${L.checks[k] ? ' ok' : ''}"><input type="checkbox" data-ck="${k}"${L.checks[k] ? ' checked' : ''}${L.stage === 'Contacted' ? '' : ' disabled'} /> ${t}</label>`).join('')}</div>
-    <div><h4>Details</h4><div class="kv"><span>Vehicle</span><b>${esc(L.vehicle)} · ${money(L.value)}</b><span>City</span><b>${esc(L.city)}</b><span>Source</span><b>${esc(L.source)}</b><span>Inside sales</span><b>${esc(who(L.rep))}</b><span>Fleet Advisor</span><b>${L.advisor ? esc(who(L.advisor)) : '– assigned when qualified'}</b></div></div>
-    <div><h4>Activity</h4><div class="tl">${L.acts.map(a => `<div>${esc(a.text)}<small>${fmtD(a.at)} · ${ago(a.at)}${a.by ? ' · ' + esc(who(a.by) !== '–' ? who(a.by) : a.by) : ''}</small></div>`).join('') || '<div>No activity yet</div>'}</div></div>
+    <div><h4>Details</h4><div class="kv"><span>Vehicle</span><b>${esc(L.vehicle)} · ${money(L.value)}</b><span>City</span><b>${esc(L.city)}</b><span>Source</span><b>${esc(L.source)}</b><span>Inside sales</span><b>${esc(who(L.rep))}</b></div></div>
+    ${activity(L)}
   </div>
   <div class="df">
     ${L.stage === 'New' ? '<button class="btn" id="dCall">📞 Log first call</button>' : ''}
     <button class="btn ghost" id="dW">💬 Send WhatsApp brochure</button>
-  </div>`;
-  $('#scrim').classList.add('on'); dr.classList.add('on');
-  const re = () => { save(); openLead(id); route(); };
-  $('#dx').onclick = closeLead;
-  $$('[data-ck]', dr).forEach(c => c.onchange = () => { L.checks[c.dataset.ck] = c.checked; re(); });
+  </div>`);
+  $$('[data-ck]', dr).forEach(c => c.onchange = () => { L.checks[c.dataset.ck] = c.checked; refresh(); });
   $$('[data-stage]', dr).forEach(b => b.onclick = () => {
     const t = b.dataset.stage;
     if (t === 'Contacted') logCall(L);
-    else if (t === 'Qualified') { const a = qualify(L); toast('Qualified · assigned to ' + a.name); }
-    else { setStage(L, t); toast(L.company + ' → ' + t); }
-    re();
+    else if (t === 'Qualified') { const a = qualify(L); toast('Qualified · deal ' + L.deal.id + ' created for ' + a.name); }
+    else if (t === 'Disqualified') { L.stage = 'Disqualified'; act(L, 'Lead → Disqualified', L.rep); toast(L.name + ' disqualified'); }
+    refresh();
   });
-  const c = $('#dCall', dr); if (c) c.onclick = () => { logCall(L); re(); };
-  $('#dW', dr).onclick = () => { act(L, 'WhatsApp template sent: Brochure & price list', L.advisor || L.rep); logA('WhatsApp (WATI)', 'Brochure sent to ' + L.name); toast('WhatsApp brochure sent to ' + L.name); re(); };
+  const g = $('#goDeal', dr); if (g) g.onclick = () => openDeal(L.id);
+  const c = $('#dCall', dr); if (c) c.onclick = () => { logCall(L); refresh(); };
+  $('#dW', dr).onclick = () => { act(L, 'WhatsApp template sent: Brochure & price list', L.rep); logA('WhatsApp (WATI)', 'Brochure sent to ' + L.name); toast('WhatsApp brochure sent to ' + L.name); refresh(); };
 }
-function closeLead() { $('#scrim').classList.remove('on'); $('#drawer').classList.remove('on'); }
+
+function openDeal(id) {
+  const L = D.leads.find(l => l.id === id); if (!L || !L.deal) return;
+  OPEN = ['deal', id];
+  const d = L.deal, closed = DCLOSED(d.stage), camp = CAMPS.find(c => c.id === L.camp);
+  const can = t => !closed && DI(t) > DI(d.stage);
+  const dr = showPanel(`
+  <div class="dh"><button class="ibtn x" id="dx" aria-label="Close">✕</button><span class="kind">Deal ${d.id}</span> ${pill(d.stage)}
+    <h2>${esc(L.company)}</h2><div style="color:var(--muted)">${esc(L.vehicle)} · ${money(L.value)}</div></div>
+  <div class="db">
+    <div><h4>Deal stage</h4>${stepBar(DSTAGES.slice(0, 4), d.stage, can, d.stage === 'Lost')}
+      ${d.stage === 'Lost' ? '<div class="lost-tag">✕ Lost: this deal is closed</div>' : ''}
+      <p class="hint">${d.stage === 'Won' ? 'Won · the delivery task is created and the Zoho CRM deal is closed.' : closed ? 'This deal is closed.' : 'Move the deal forward as it progresses.'}</p>
+      ${closed ? '' : '<div class="lostbtn"><span class="hint" style="margin:0">Customer not buying?</span><button class="btn ghost sm" data-stage="Lost">✕ Mark as lost</button></div>'}</div>
+    <div class="convert"><span>From lead <b>${L.id}</b> · score ${score(L)} · qualified by ${esc(who(L.rep))}</span><button class="btn ghost sm" id="goLead"${ROLE[role].includes('leads') ? '' : ' hidden'}>View lead</button></div>
+    <div><h4>Details</h4><div class="kv"><span>Deal value</span><b>${money(L.value)}</b><span>Vehicle</span><b>${esc(L.vehicle)}</b><span>Contact</span><b>${esc(L.name)} · ${esc(L.phone)}</b><span>Fleet Advisor</span><b>${esc(who(L.advisor))}</b><span>City</span><b>${esc(L.city)}</b><span>Source</span><b>${esc(L.source)}${camp ? ' · ' + esc(camp.name) : ''}</b><span>Deal since</span><b>${fmtD(d.created)}</b></div></div>
+    ${activity(L)}
+  </div>
+  <div class="df"><button class="btn ghost" id="dW">💬 Send quote on WhatsApp</button></div>`);
+  $$('[data-stage]', dr).forEach(b => b.onclick = () => { const t = b.dataset.stage; setDeal(L, t); toast(d.id + ' → ' + t); refresh(); });
+  const g = $('#goLead', dr); if (g) g.onclick = () => openLead(L.id);
+  $('#dW', dr).onclick = () => { act(L, 'WhatsApp template sent: Quotation for ' + L.vehicle, L.advisor); logA('WhatsApp (WATI)', 'Quote for ' + d.id + ' sent to ' + L.name); toast('Quote sent to ' + L.name + ' on WhatsApp'); refresh(); };
+}
+function closeLead() { OPEN = null; $('#scrim').classList.remove('on'); $('#drawer').classList.remove('on'); }
 $('#scrim').onclick = closeLead;
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLead(); });
 
 function bindCommon(m) {
   $$('[data-open]', m).forEach(r => r.addEventListener('click', e => { if (e.target.closest('button')) return; openLead(r.dataset.open); }));
+  $$('[data-deal]', m).forEach(r => r.addEventListener('click', () => openDeal(r.dataset.deal)));
   $$('[data-call]', m).forEach(b => b.onclick = () => { logCall(D.leads.find(l => l.id === b.dataset.call)); route(); });
   const a = $('#add', m); if (a) a.onclick = () => {
     const f = $('#newForm'); f.reset();   // options come from Masters, so fill them each time
@@ -667,7 +733,11 @@ $('#role').onchange = e => { role = e.target.value; closeLead(); route(); };
 $('#reset').onclick = () => { seed(); closeLead(); toast('Sample data reset'); route(); };
 window.addEventListener('hashchange', route);
 load(); route();
-{ const o = new URLSearchParams(location.search).get('open'); if (o) openLead(o); }   // e.g. app.html?open=L1005#leads
+{ // deep links for screenshots: app.html?open=L1006#leads or app.html?deal=L1010#deals
+  const q = new URLSearchParams(location.search);
+  if (q.get('open')) openLead(q.get('open'));
+  if (q.get('deal')) { const p = q.get('deal'), L = D.leads.find(l => l.id === p || (l.deal && l.deal.id === p)); if (L) openDeal(L.id); }
+}
 })();
 </script>
 </body>

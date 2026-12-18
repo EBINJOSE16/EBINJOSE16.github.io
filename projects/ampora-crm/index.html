@@ -85,6 +85,7 @@
     .gallery { display: grid; gap: var(--s5); grid-template-columns: 1fr; }
     @media (min-width: 900px) { .gallery { grid-template-columns: 1fr 1fr; } }
     .gallery figure { margin: 0; }
+    .gallery figure:last-child:nth-child(odd) { grid-column: 1 / -1; }
     .gallery figcaption { font-size: 13px; color: var(--muted); margin-top: var(--s2); }
 
     .cta { text-align: center; padding: var(--s8) 0 var(--s9); border-top: 1px solid var(--line); }
@@ -127,7 +128,7 @@
         <a class="back" href="../../#zoho">← Zoho work</a>
         <span class="eyebrow" style="display:flex"><span class="dot"></span>Zoho Creator · Custom widget · Case study</span>
         <h1>Ampora EV — a lead-to-deal CRM <span class="gradient">inside Zoho Creator</span></h1>
-        <p class="lead">A clean sales workspace for an electric-vehicle dealer: leads come in from ads, the website and WhatsApp, get a fast first call, are scored and qualified, and move through one deal stage until they're won.</p>
+        <p class="lead">A clean sales workspace for an electric-vehicle dealer: leads come in from ads, the website and WhatsApp, get a fast first call, are scored and qualified. A qualified lead becomes a deal that moves from Demo to Won.</p>
 
         <div class="notice" role="note">
           <span class="ic">i</span>
@@ -140,8 +141,8 @@
         </div>
 
         <div class="facts">
-          <div class="fact"><b>5</b><span>modules, including an admin-only Masters</span></div>
-          <div class="fact"><b>1</b><span>deal stage, from New to Won</span></div>
+          <div class="fact"><b>6</b><span>modules, including an admin-only Masters</span></div>
+          <div class="fact"><b>2</b><span>stage tracks: lead, then deal</span></div>
           <div class="fact"><b>4</b><span>roles with their own view</span></div>
           <div class="fact"><b>15 min</b><span>first-call target per lead</span></div>
         </div>
@@ -159,12 +160,13 @@
     <section class="cs-section">
       <div class="container">
         <span class="eyebrow">01 / What it is</span>
-        <h2>Five modules, nothing extra</h2>
+        <h2>Six modules, nothing extra</h2>
         <p class="sub">Zoho Creator's normal forms and reports are great for entering data, but the team needed one fast, visual workspace. So we built it as a <b>custom widget</b>: an HTML, CSS and JavaScript app that lives inside a Creator page and stores everything in Creator forms.</p>
         <div class="feat">
           <div class="card"><span class="e">📊</span><h3>Dashboard</h3><p>Open pipeline, won value, speed to lead and a lead-to-deal funnel, plus the leads still waiting for a first call.</p></div>
-          <div class="card"><span class="e">🎯</span><h3>Leads</h3><p>Every lead in one list with one stage: New → Contacted → Qualified → Demo → Order → Won, or Lost. Filter, search and open a lead to work on it.</p></div>
-          <div class="card"><span class="e">✅</span><h3>Qualify &amp; auto-assign</h3><p>A four-point checklist builds a 0–100 score. Qualifying a lead assigns it to the Fleet Advisor for that city.</p></div>
+          <div class="card"><span class="e">🎯</span><h3>Leads</h3><p>Lead stages: New → Contacted → Qualified, or Disqualified. Inside Sales Reps call, check and qualify each lead.</p></div>
+          <div class="card"><span class="e">🤝</span><h3>Deals</h3><p>A qualified lead becomes a deal. Deal stages: Demo → Quote → Order → Won, or Lost, owned by a Fleet Advisor.</p></div>
+          <div class="card"><span class="e">✅</span><h3>Qualify &amp; auto-assign</h3><p>A four-point checklist builds a 0–100 score. Qualifying a lead converts it into a deal and assigns it to the Fleet Advisor for that city.</p></div>
           <div class="card"><span class="e">📣</span><h3>Campaigns</h3><p>Add a campaign with “+ New campaign” and say who runs it: in-house, an agency or another partner. See spend, leads, wins and return on spend for each.</p></div>
           <div class="card"><span class="e">🔌</span><h3>Integrations</h3><p>Zoho CRM, landing pages, the mobile app, WhatsApp, calling and Google Sheets, with an automation log.</p></div>
           <div class="card"><span class="e">🗂</span><h3>Masters (Admin)</h3><p>The Admin adds users, vehicles, lead sources, cities and agencies with “+ Add”. New entries appear straight away in the lead and campaign forms.</p></div>
@@ -221,7 +223,7 @@
           <div class="record" aria-label="Example record">
             <span class="f">Record_ID</span> <span class="m">→</span> L1021<br>
             <span class="f">Title</span>     <span class="m">→</span> Anjali Iyer – FreshCart Foods<br>
-            <span class="f">Status</span>    <span class="m">→</span> stage: Demo<br>
+            <span class="f">Status</span>    <span class="m">→</span> lead: Qualified · deal D2011: Quote<br>
             <span class="f">Data</span>      <span class="m">→</span> {"phone":"…","source":"Referral","score":85,"vehicle":"Voltra Shuttle Van","activity":[…]}
           </div>
         </div>
@@ -264,14 +266,19 @@
       <div class="container">
         <span class="eyebrow">04 / The lead journey</span>
         <h2>From first enquiry to a won deal</h2>
-        <p class="sub">One stage follows the lead the whole way. Inside sales reps take it to Qualified, then a Fleet Advisor takes over.</p>
-        <div class="pipe" aria-label="Deal stage">
-          <span>New</span><i>→</i><span>Contacted</span><i>→</i><span>Qualified</span><i>→</i><span>Demo</span><i>→</i><span>Order</span><i>→</i><span class="won">Won</span><i>or</i><span class="lost">Lost</span>
+        <p class="sub">Two separate stage tracks. Inside Sales Reps work the lead until it's qualified; it then becomes a deal that a Fleet Advisor closes.</p>
+        <p class="fine" style="margin:0"><b>Lead stages</b></p>
+        <div class="pipe" aria-label="Lead stages" style="margin-top:var(--s2)">
+          <span>New</span><i>→</i><span>Contacted</span><i>→</i><span class="won">Qualified</span><i>or</i><span class="lost">Disqualified</span>
+        </div>
+        <p class="fine" style="margin:var(--s3) 0 0"><b>Deal stages</b> (after the lead is qualified)</p>
+        <div class="pipe" aria-label="Deal stages" style="margin-top:var(--s2)">
+          <span>Demo</span><i>→</i><span>Quote</span><i>→</i><span>Order</span><i>→</i><span class="won">Won</span><i>or</i><span class="lost">Lost</span>
         </div>
         <div class="journey" style="margin-top:var(--s5)">
           <div class="step"><h3>New → Contacted</h3><p>Leads arrive from ads, the website, WhatsApp and events. The rep logs the first call, aiming for 15 minutes.</p></div>
-          <div class="step"><h3>Contacted → Qualified</h3><p>Budget, timeline, decision maker and need are ticked off. When all four pass, the lead is qualified and assigned by city.</p></div>
-          <div class="step"><h3>Demo → Order → Won</h3><p>The Fleet Advisor runs the demo and takes the order. A won deal closes the matching deal in Zoho CRM.</p></div>
+          <div class="step"><h3>Qualified → deal</h3><p>Budget, timeline, decision maker and need are ticked off. When all four pass, the lead becomes a deal, assigned by city.</p></div>
+          <div class="step"><h3>Demo → Quote → Order → Won</h3><p>The Fleet Advisor runs the demo, sends the quote and takes the order. A won deal closes the matching deal in Zoho CRM.</p></div>
         </div>
       </div>
     </section>
@@ -287,9 +294,9 @@
             <thead><tr><th>Role</th><th>What they do in the widget</th></tr></thead>
             <tbody>
               <tr><td>Admin</td><td>Sees everything, and is the only one with Masters: users and roles, vehicles, sources, cities and agencies.</td></tr>
-              <tr><td>Sales Head</td><td>Sees four modules: the team dashboard, every lead, campaign returns and integrations.</td></tr>
-              <tr><td>Inside Sales Rep</td><td>Calls new leads, ticks the checklist and qualifies them or marks them lost.</td></tr>
-              <tr><td>Fleet Advisor</td><td>Sees only their own deals and moves them from Demo to Order to Won.</td></tr>
+              <tr><td>Sales Head</td><td>Sees the team dashboard, every lead and deal, campaign returns and integrations.</td></tr>
+              <tr><td>Inside Sales Rep</td><td>Works the Leads module: calls new leads, ticks the checklist, and qualifies or disqualifies them.</td></tr>
+              <tr><td>Fleet Advisor</td><td>Sees only their own deals and moves them from Demo to Quote to Order to Won.</td></tr>
             </tbody>
           </table>
         </div>
@@ -304,8 +311,13 @@
         <div class="gallery">
           <figure>
             <div class="browser"><div class="browser-bar"><i></i><i></i><i></i><span>Leads</span></div>
-              <img src="img/leads.png" alt="Leads list with a lead panel showing the stage bar, qualification checklist and lead score" width="1440" height="900" loading="lazy" /></div>
-            <figcaption>Leads with the lead panel open: one stage bar, the qualification checklist and the score.</figcaption>
+              <img src="img/leads.png" alt="Leads list with a lead panel showing the lead stage bar, qualification checklist and lead score" width="1440" height="900" loading="lazy" /></div>
+            <figcaption>Leads: the lead stage bar, qualification checklist and score.</figcaption>
+          </figure>
+          <figure>
+            <div class="browser"><div class="browser-bar"><i></i><i></i><i></i><span>Deals</span></div>
+              <img src="img/deals.png" alt="Deals list with stage totals and a deal panel showing the deal stage bar and the lead it came from" width="1440" height="900" loading="lazy" /></div>
+            <figcaption>Deals: stage totals, and a deal panel linked back to the lead it came from.</figcaption>
           </figure>
           <figure>
             <div class="browser"><div class="browser-bar"><i></i><i></i><i></i><span>Campaigns</span></div>
@@ -333,7 +345,7 @@
     <section class="cta">
       <div class="container">
         <h2>Try it yourself</h2>
-        <p>Open the mockup and click around: move a lead through its stage, add a campaign or a master record, simulate an integration, or switch roles with “View as”. Everything is sample data saved only in your browser.</p>
+        <p>Open the mockup and click around: qualify a lead into a deal and close it, add a campaign or a master record, simulate an integration, or switch roles with “View as”. Everything is sample data saved only in your browser.</p>
         <div class="cs-actions">
           <a class="btn btn-primary" href="app.html" target="_blank" rel="noopener">Open the interactive mockup ↗</a>
           <a class="btn btn-ghost" href="../../#projects">← Back to portfolio</a>
