@@ -363,3 +363,10 @@ ul { margin: 0; padding: 0; list-style: none; }
   .hero-visual { min-height: 0; }
   .orbit { display: none; }
 }
+
+/* Note under live demo links (free hosting wakes up slowly) */
+.demo-note {
+  display: flex; align-items: flex-start; gap: var(--s2);
+  margin-top: var(--s3); font-size: 13px; line-height: 1.6; color: var(--muted);
+}
+.demo-note::before { content: "⏱"; font-size: 13px; line-height: 1.6; }
