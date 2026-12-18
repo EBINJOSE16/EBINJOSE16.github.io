@@ -9,186 +9,130 @@
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Manrope:wght@700;800&display=swap" rel="stylesheet" />
+  <!-- All styles are inline, so this page always looks right on any wrong address. -->
   <style>
-    body { min-height: 100vh; display: flex; flex-direction: column; }
-
-    /* Soft background: dot grid + glow */
-    .nf {
-      flex: 1; position: relative; overflow: hidden;
-      display: flex; align-items: center;
-      padding: var(--s8) 0 var(--s9);
-      background:
-        radial-gradient(600px 380px at 85% 20%, rgba(18, 137, 122, 0.10), transparent 70%),
-        radial-gradient(500px 340px at 5% 90%, rgba(23, 59, 57, 0.06), transparent 70%);
+    :root {
+      --ink: #173b39; --brand: #12897a; --mint: #e2f4ef; --muted: #627471; --bg: #fbfcfb;
+      --display: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
     }
-    .nf::before {
-      content: ""; position: absolute; inset: 0; pointer-events: none;
-      background-image: radial-gradient(#d6e5df 1px, transparent 1px);
-      background-size: 24px 24px;
-      mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%);
-      -webkit-mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%);
-      opacity: 0.7;
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: var(--body); color: var(--ink); background: var(--bg);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 32px 20px; overflow-x: hidden; -webkit-font-smoothing: antialiased;
     }
-    .nf-grid { position: relative; display: grid; gap: var(--s8); align-items: center; }
-    @media (min-width: 960px) { .nf-grid { grid-template-columns: 1.05fr 1fr; } }
 
-    /* Left: message */
-    .nf-code {
-      font-family: var(--font-display); font-weight: 800;
-      font-size: clamp(110px, 17vw, 180px); line-height: 0.9; letter-spacing: -0.06em;
-      margin: var(--s5) 0 var(--s4);
-      background: linear-gradient(120deg, #173b39 10%, #12897a 55%, #6cc3ad 100%);
-      -webkit-background-clip: text; background-clip: text; color: transparent;
-    }
-    .nf h1 { font-size: clamp(28px, 4vw, 40px); font-weight: 800; letter-spacing: -0.025em; margin-bottom: var(--s3); }
-    .nf .lead { font-size: 17px; color: var(--muted); max-width: 460px; }
-    .nf .hero-actions { margin-top: var(--s6); }
+    .brand { position: fixed; top: 24px; left: 28px; display: flex; align-items: center; gap: 10px;
+      font-family: var(--display); font-weight: 800; font-size: 20px; }
+    .brand-mark { width: 36px; height: 36px; border-radius: 10px; background: var(--ink); color: #fff;
+      display: grid; place-items: center; font-size: 18px; }
+    .brand .dot { color: var(--brand); }
 
-    /* Right: terminal card */
-    .term-wrap { position: relative; display: grid; place-items: center; min-height: 360px; }
-    .term-wrap .orbit-1 { width: min(420px, 92vw); }
-    .term-wrap .orbit-2 { width: min(330px, 74vw); }
-    .term {
-      position: relative; z-index: 2; width: 100%; max-width: 460px;
-      background: #122c2b; border: 1px solid var(--dark-line); border-radius: var(--radius);
-      box-shadow: var(--shadow-lg); overflow: hidden;
-      transform: rotate(1.5deg); transition: transform .3s ease;
-    }
-    .term:hover { transform: rotate(0); }
-    .term-body { margin: 0; padding: var(--s5); font-family: var(--font-mono); font-size: 13px; line-height: 2; color: #e3f0e9; overflow-x: auto; }
-    .term-body .p { color: #5d7b74; user-select: none; }
-    .term-body .c { color: #c69ce8; }
-    .term-body .s { color: #9edcba; }
-    .term-body .e { color: #f0a08c; }
-    .term-body .m { color: #8ca6a0; }
-    .path { word-break: break-all; }
-    .term-foot .bad::before { background: #f0a08c; }
+    /* Stage: blob + 404 */
+    .stage { position: relative; width: min(640px, 100%); aspect-ratio: 6 / 5;
+      display: grid; place-items: center; }
+    .blob { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+    .blob .main { animation: morph 12s ease-in-out infinite alternate; transform-origin: center; transform-box: fill-box; }
+    .blob .bit { animation: drift 7s ease-in-out infinite alternate; }
 
-    .badge-float {
-      position: absolute; z-index: 3; left: 0; bottom: 8%;
-      display: none; align-items: center; gap: var(--s3);
-      background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
-      padding: var(--s3) var(--s4); box-shadow: var(--shadow);
-      animation: float 5s ease-in-out infinite;
-    }
-    .badge-float .ic { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--brand-soft); color: var(--brand); font-weight: 800; }
-    .badge-float b { display: block; font-size: 14px; color: var(--ink); line-height: 1.3; }
-    .badge-float small { display: block; font-size: 12px; color: var(--muted); line-height: 1.3; }
-    @media (min-width: 640px) { .badge-float { display: flex; } }
+    .content { position: relative; text-align: center; padding: 0 8%; }
+    .eyebrow { font-family: var(--display); font-weight: 800; font-size: clamp(20px, 4.4vw, 34px);
+      letter-spacing: .12em; text-transform: uppercase; color: var(--ink); }
 
-    /* Quick links */
-    .quick { margin-top: var(--s7); }
-    .quick-title { font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: var(--s3); }
-    .quick-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--s3); max-width: 520px; }
-    .quick a {
-      display: flex; align-items: center; gap: var(--s3);
-      background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
-      padding: var(--s3) var(--s4); transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
-    }
-    .quick a:hover { transform: translateY(-2px); border-color: #bfe0d7; box-shadow: var(--shadow); }
-    .quick .qi { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; font-family: var(--font-display); font-weight: 800; font-size: 14px; flex-shrink: 0; }
-    .quick b { display: block; font-size: 15px; color: var(--ink); line-height: 1.3; }
-    .quick small { display: block; font-size: 13px; color: var(--muted); line-height: 1.3; }
-    .quick .arrow { margin-left: auto; color: var(--brand); font-weight: 700; }
+    .digits { display: flex; align-items: flex-end; justify-content: center; gap: 2%;
+      font-family: var(--display); font-weight: 800; line-height: .8;
+      font-size: clamp(110px, 27vw, 200px); letter-spacing: -0.04em; color: var(--ink);
+      margin: 10px 0 6px; position: relative; }
+    .digits span { position: relative; z-index: 1; }
+    .robot { width: .7em; height: .86em; position: relative; z-index: 2; animation: bob 3.2s ease-in-out infinite; }
+    .robot .eye { animation: blink 4.5s infinite; transform-box: fill-box; transform-origin: center; }
+    .robot .light { animation: glow 1.6s ease-in-out infinite; }
 
-    .nf-footer { border-top: 1px solid var(--line); }
-    .nf-footer .footer { padding: var(--s5) 0; }
+    .ground { display: flex; justify-content: center; gap: 6%; margin-top: -2px; }
+    .ground i { display: block; width: 22%; height: 10px; border-radius: 50%; background: rgba(23,59,57,.16); }
 
-    @media (max-width: 640px) {
-      .nf { padding: var(--s7) 0 var(--s8); }
-      .term { transform: none; }
-      .term-wrap { min-height: 0; }
-      .term-wrap .orbit { display: none; }
-      .quick-grid { grid-template-columns: 1fr; }
-    }
-    @media (prefers-reduced-motion: reduce) { .badge-float { animation: none; } .term, .quick a { transition: none; } }
+    h1 { font-family: var(--display); font-weight: 800; font-size: clamp(22px, 4.6vw, 34px);
+      letter-spacing: -0.02em; margin-top: 18px; }
+
+    .after { text-align: center; margin-top: 0; max-width: 420px; }
+    .after p { color: var(--muted); font-size: 16px; line-height: 1.7; }
+    .btn { display: inline-flex; align-items: center; gap: 10px; margin-top: 22px;
+      background: var(--ink); color: #fff; text-decoration: none; font-weight: 600; font-size: 16px;
+      padding: 14px 26px; border-radius: 999px; box-shadow: 0 10px 24px -10px rgba(23,59,57,.55);
+      transition: transform .2s ease, background .2s ease, box-shadow .2s ease; }
+    .btn:hover { background: var(--brand); transform: translateY(-2px); box-shadow: 0 14px 28px -12px rgba(18,137,122,.6); }
+    .btn:focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; }
+    .btn .arr { transition: transform .2s ease; }
+    .btn:hover .arr { transform: translateX(-4px); }
+
+    @keyframes morph { 0% { transform: scale(1) rotate(0deg); } 100% { transform: scale(1.03) rotate(4deg); } }
+    @keyframes drift { 0% { transform: translateY(0); } 100% { transform: translateY(-12px); } }
+    @keyframes bob { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-8px) rotate(2deg); } }
+    @keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+    @keyframes glow { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+
+    @media (max-width: 520px) { .brand { top: 16px; left: 16px; } .stage { margin-top: 40px; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
   </style>
 </head>
 <body>
-  <header class="header">
-    <div class="container">
-      <a href="/" class="brand" aria-label="Ebin Jose — home">
-        <span class="brand-mark">E</span>
-        <span>ebin<span class="accent">.</span></span>
-      </a>
-      <a href="/#contact" class="btn btn-primary" style="padding:10px 18px;font-size:14px;white-space:nowrap">Let's talk ↗</a>
-    </div>
-  </header>
+  <div class="brand" aria-label="Ebin Jose">
+    <span class="brand-mark">E</span><span>ebin<span class="dot">.</span></span>
+  </div>
 
-  <main class="nf">
-    <div class="container nf-grid">
-      <!-- Message -->
-      <div>
-        <span class="eyebrow"><span class="dot"></span>Error 404 · Page not found</span>
-        <div class="nf-code" aria-hidden="true">404</div>
-        <h1>This page took a wrong turn.</h1>
-        <p class="lead">The link may be old, moved or mistyped. Everything I've built is still one click away.</p>
+  <main class="stage">
+    <!-- Soft blob background in the portfolio's colours -->
+    <svg class="blob" viewBox="0 0 600 500" aria-hidden="true">
+      <defs>
+        <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#d4efe6" />
+          <stop offset="1" stop-color="#9fdcc9" />
+        </linearGradient>
+        <linearGradient id="g2" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#2aa391" />
+          <stop offset="1" stop-color="#12897a" />
+        </linearGradient>
+      </defs>
+      <path class="main" fill="url(#g)" d="M418,62C487,95,560,152,566,226C572,300,512,391,435,433C358,475,264,468,184,440C104,412,38,363,30,290C22,217,72,120,146,74C220,28,349,29,418,62Z" />
+      <path class="bit" fill="url(#g2)" opacity=".9" d="M122,18C150,8,176,26,170,50C164,74,128,80,104,92C80,104,62,96,70,74C78,52,94,28,122,18Z" />
+      <path class="bit" fill="url(#g2)" opacity=".75" d="M560,170C584,178,596,208,584,232C572,256,548,258,540,238C532,218,524,200,532,184C538,172,548,166,560,170Z" />
+      <circle class="bit" cx="70" cy="420" r="10" fill="#12897a" opacity=".5" />
+      <circle class="bit" cx="520" cy="80" r="6" fill="#173b39" opacity=".35" />
+    </svg>
 
-        <div class="hero-actions">
-          <a href="/" class="btn btn-primary">← Back to home</a>
-          <a href="/#projects" class="btn btn-ghost">View projects ↗</a>
-        </div>
+    <div class="content">
+      <div class="eyebrow">Error</div>
 
-        <nav class="quick" aria-label="Popular pages">
-          <div class="quick-title">Popular sections</div>
-          <div class="quick-grid">
-            <a href="/#projects"><span class="qi i-teal">◫</span><span><b>Projects</b><small>Live demos</small></span><span class="arrow">→</span></a>
-            <a href="/#zoho"><span class="qi i-green">Z</span><span><b>Zoho work</b><small>CRM &amp; Creator</small></span><span class="arrow">→</span></a>
-            <a href="/#skills"><span class="qi i-blue">&lt;/&gt;</span><span><b>Skills</b><small>Tech stack</small></span><span class="arrow">→</span></a>
-            <a href="/#contact"><span class="qi i-amber">@</span><span><b>Contact</b><small>Get in touch</small></span><span class="arrow">→</span></a>
-          </div>
-        </nav>
+      <div class="digits" aria-label="404">
+        <span aria-hidden="true">4</span>
+        <!-- Little robot that doubles as the "0" -->
+        <svg class="robot" viewBox="0 0 160 196" aria-hidden="true">
+          <line x1="80" y1="34" x2="80" y2="12" stroke="#173b39" stroke-width="7" stroke-linecap="round" />
+          <circle class="light" cx="80" cy="10" r="9" fill="#12897a" />
+          <rect x="0" y="96" width="14" height="34" rx="5" fill="#12897a" />
+          <rect x="146" y="96" width="14" height="34" rx="5" fill="#12897a" />
+          <rect x="22" y="34" width="116" height="156" rx="58" fill="#fbfcfb" stroke="#173b39" stroke-width="24" />
+          <rect x="46" y="80" width="68" height="56" rx="14" fill="#e2f4ef" />
+          <path d="M56 96 L70 89 M104 96 L90 89" stroke="#173b39" stroke-width="5" stroke-linecap="round" />
+          <circle class="eye" cx="66" cy="108" r="6.5" fill="#173b39" />
+          <circle class="eye" cx="94" cy="108" r="6.5" fill="#173b39" />
+          <path d="M60 126 q5 -6 10 0 t10 0 t10 0 t10 0" fill="none" stroke="#173b39" stroke-width="4.5" stroke-linecap="round" />
+          <path d="M126 58 q7 10 0 15 q-7 -5 0 -15z" fill="#6cc3ad" />
+        </svg>
+        <span aria-hidden="true">4</span>
       </div>
+      <div class="ground" aria-hidden="true"><i></i><i></i><i></i></div>
 
-      <!-- Terminal visual -->
-      <div class="term-wrap" aria-hidden="true">
-        <div class="orbit orbit-1"></div>
-        <div class="orbit orbit-2"></div>
-
-        <div class="term">
-          <div class="code-bar"><div class="dots"><i></i><i></i><i></i></div>router.js</div>
-<pre class="term-body"><span class="p">$</span> <span class="c">GET</span> <span class="s path" id="reqPath">/unknown-page</span>
-<span class="m">→ searching routes…</span>
-<span class="m">  /            </span><span class="s">✓ home</span>
-<span class="m">  /#projects   </span><span class="s">✓ projects</span>
-<span class="m">  /#contact    </span><span class="s">✓ contact</span>
-<span class="e">✗ 404</span> <span class="m">route not found</span>
-<span class="p">$</span> <span class="c">redirect</span> <span class="s">'/'</span> <span class="cursor"></span></pre>
-          <div class="code-foot"><span class="ok bad">Not found</span><span>HTTP 404 · ebinjose16.github.io</span></div>
-        </div>
-
-        <div class="badge-float">
-          <span class="ic">↺</span>
-          <div><b>Quick fix</b><small>Head back home</small></div>
-        </div>
-      </div>
+      <h1>Oops… page not found</h1>
     </div>
   </main>
 
-  <div class="nf-footer">
-    <div class="container">
-      <footer class="footer">
-        <span>© <span id="year">2026</span> Ebin Jose</span>
-        <nav aria-label="Social">
-          <a href="https://github.com/EBINJOSE16" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-          <a href="https://linkedin.com/in/ebin-jose" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
-          <a href="mailto:ebinj094@gmail.com">Email ↗</a>
-        </nav>
-      </footer>
-    </div>
+  <div class="after">
+    <p>The page you're looking for doesn't exist or has moved. Let's get you back.</p>
+    <a class="btn" href="/"><span class="arr">←</span> Go back home</a>
   </div>
-
-  <script>
-    // Show the address the visitor actually tried (text only, never HTML).
-    (function () {
-      var el = document.getElementById('reqPath');
-      var p = decodeURIComponent(location.pathname + location.search).slice(0, 60);
-      if (el && p && p !== '/') el.textContent = p;
-      var y = document.getElementById('year');
-      if (y) y.textContent = new Date().getFullYear();
-    })();
-  </script>
 </body>
 </html>
