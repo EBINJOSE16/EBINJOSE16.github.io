@@ -71,7 +71,7 @@ main{max-width:1240px;margin:0 auto;padding:28px 24px 64px}
 
 /* bars */
 .bars{display:grid;gap:10px}
-.bar{display:grid;grid-template-columns:120px 1fr 64px;align-items:center;gap:12px;font-size:13px}
+.bar{display:grid;grid-template-columns:150px 1fr 64px;align-items:center;gap:12px;font-size:13px}
 .bar .t{height:10px;border-radius:999px;background:var(--soft-2);overflow:hidden}
 .bar .t i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#2aa391,#12897a)}
 .bar .n{text-align:right;font-weight:700}
@@ -184,6 +184,14 @@ dialog::backdrop{background:rgba(15,35,33,.4)}
 @keyframes up{from{opacity:0;transform:translate(-50%,10px)}}
 .foot{max-width:1240px;margin:0 auto;padding:0 24px 32px;color:var(--muted);font-size:12.5px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 
+.rc{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--soft-2);color:var(--ink-2);border:1px solid var(--line);white-space:nowrap}
+.rc.ad{background:var(--ink);color:#fff;border-color:var(--ink)}
+.rc.ag{background:var(--violet-soft);color:var(--violet);border-color:#e2d8f6}
+.rc.ot{background:var(--amber-soft);color:var(--amber);border-color:#f4e2bf}
+.mf small.help{font-weight:500;color:var(--muted);font-size:12px}
+.inuse{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.ibtn.del{width:30px;height:30px;margin-left:auto;font-size:12px}
+.ibtn.del:hover{color:var(--red);border-color:#f3c9b8;background:var(--red-soft)}
 @media(max-width:760px){
   .top-in{flex-wrap:wrap;height:auto;padding:12px 16px;gap:10px}
   .tabs{order:3;flex-basis:100%}
@@ -206,6 +214,7 @@ dialog::backdrop{background:rgba(15,35,33,.4)}
     <div class="who">
       <label for="role">View as</label>
       <select class="sel" id="role" aria-label="View as role">
+        <option value="admin">Admin</option>
         <option value="head">Sales Head</option>
         <option value="rep">Inside Sales Rep</option>
         <option value="adv">Fleet Advisor · Rohan</option>
@@ -234,39 +243,52 @@ dialog::backdrop{background:rgba(15,35,33,.4)}
     <div class="acts"><button class="btn ghost" value="cancel" formnovalidate>Cancel</button><button class="btn" value="ok">Add lead</button></div>
   </form>
 </dialog>
+<dialog id="fdlg"><form class="mf" id="fForm"></form></dialog>
 
 <script>
 (function () {
 'use strict';
 /* ---------------- sample data (all fake) ---------------- */
-const KEY = 'ampora-mockup-v3';
-const STAFF = [
-  { id: 'u1', name: 'Aditya Kumar', role: 'Sales Head' },
-  { id: 'u2', name: 'Sneha George', role: 'Inside Sales Rep' },
-  { id: 'u3', name: 'Akhil Varghese', role: 'Inside Sales Rep' },
-  { id: 'u4', name: 'Rohan Das', role: 'Fleet Advisor', city: 'Bengaluru' },
-  { id: 'u5', name: 'Nisha Thomas', role: 'Fleet Advisor', city: 'Chennai' },
-  { id: 'u6', name: 'Kavya Menon', role: 'Fleet Advisor', city: 'Kochi' }
-];
-const VEH = [
-  { m: 'Voltra Cargo 2T', p: 2400000 }, { m: 'Voltra Cargo 5T', p: 4300000 }, { m: 'Voltra Reefer 3T', p: 4100000 },
-  { m: 'Voltra Titan 9T', p: 5600000 }, { m: 'Voltra Shuttle Van', p: 2600000 }, { m: 'Voltra Metro Bus', p: 9500000 }
-];
-const SRC = ['Meta Ads', 'Google Ads', 'Website', 'WhatsApp', 'Referral', 'Event'];
-const CITY = ['Bengaluru', 'Chennai', 'Kochi'];
+const KEY = 'ampora-mockup-v4';
+/* master data: the Admin edits these in the Masters module */
+const DEF = {
+  staff: [
+    { id: 'u0', name: 'Arjun Nambiar', role: 'Admin', email: 'arjun@ampora-ev.example' },
+    { id: 'u1', name: 'Aditya Kumar', role: 'Sales Head', email: 'aditya@ampora-ev.example' },
+    { id: 'u2', name: 'Sneha George', role: 'Inside Sales Rep', email: 'sneha@ampora-ev.example' },
+    { id: 'u3', name: 'Akhil Varghese', role: 'Inside Sales Rep', email: 'akhil@ampora-ev.example' },
+    { id: 'u4', name: 'Rohan Das', role: 'Fleet Advisor', city: 'Bengaluru', email: 'rohan@ampora-ev.example' },
+    { id: 'u5', name: 'Nisha Thomas', role: 'Fleet Advisor', city: 'Chennai', email: 'nisha@ampora-ev.example' },
+    { id: 'u6', name: 'Kavya Menon', role: 'Fleet Advisor', city: 'Kochi', email: 'kavya@ampora-ev.example' }
+  ],
+  vehicles: [
+    { m: 'Voltra Cargo 2T', c: 'Truck', p: 2400000 }, { m: 'Voltra Cargo 5T', c: 'Truck', p: 4300000 }, { m: 'Voltra Reefer 3T', c: 'Truck', p: 4100000 },
+    { m: 'Voltra Titan 9T', c: 'Truck', p: 5600000 }, { m: 'Voltra Shuttle Van', c: 'Van', p: 2600000 }, { m: 'Voltra Metro Bus', c: 'Bus', p: 9500000 }
+  ],
+  sources: ['Meta Ads', 'Google Ads', 'Website', 'WhatsApp', 'Referral', 'Event'],
+  cities: ['Bengaluru', 'Chennai', 'Kochi'],
+  agencies: [
+    { id: 'a1', name: 'BrightWave Digital', type: 'Digital ads', contact: 'Rahul Shenoy', phone: '+91 90000 41001' },
+    { id: 'a2', name: 'Stagecraft Events', type: 'Events & expos', contact: 'Divya Rao', phone: '+91 90000 41002' },
+    { id: 'a3', name: 'CityBoard Outdoor', type: 'Print & outdoor', contact: 'Imran Khan', phone: '+91 90000 41003' }
+  ],
+  camps: [
+    { id: 'c1', name: 'Monsoon fleet offer', source: 'Meta Ads', spend: 180000, by: 'Agency', agency: 'a1' },
+    { id: 'c2', name: 'E-truck search ads', source: 'Google Ads', spend: 140000, by: 'Agency', agency: 'a1' },
+    { id: 'c3', name: 'Website enquiry form', source: 'Website', spend: 40000, by: 'In-house' },
+    { id: 'c4', name: 'WhatsApp click-to-chat', source: 'WhatsApp', spend: 60000, by: 'In-house' },
+    { id: 'c5', name: 'EV Fleet Expo stall', source: 'Event', spend: 220000, by: 'Agency', agency: 'a2' },
+    { id: 'c6', name: 'Customer referrals', source: 'Referral', spend: 25000, by: 'Others', other: 'Referral partners' }
+  ]
+};
+let STAFF, VEH, SRC, CITY, AGN, CAMPS;
+function bind() { STAFF = D.m.staff; VEH = D.m.vehicles; SRC = D.m.sources; CITY = D.m.cities; AGN = D.m.agencies; CAMPS = D.camps; }
+const campFor = src => CAMPS.filter(c => c.source === src).pop();
 /* one deal stage for the whole journey */
 const STAGES = ['New', 'Contacted', 'Qualified', 'Demo', 'Order', 'Won', 'Lost'];
 const IDX = s => STAGES.indexOf(s);
 const CLOSED = s => s === 'Won' || s === 'Lost';
 const CHECKS = [['budget', 'Budget fits the vehicle'], ['timeline', 'Buying within 3 months'], ['decision', 'Talking to the decision maker'], ['need', 'Clear use case (routes, load)']];
-const CAMPS = [
-  { id: 'c1', name: 'Monsoon fleet offer', source: 'Meta Ads', spend: 180000 },
-  { id: 'c2', name: 'E-truck search ads', source: 'Google Ads', spend: 140000 },
-  { id: 'c3', name: 'Website enquiry form', source: 'Website', spend: 40000 },
-  { id: 'c4', name: 'WhatsApp click-to-chat', source: 'WhatsApp', spend: 60000 },
-  { id: 'c5', name: 'EV Fleet Expo stall', source: 'Event', spend: 220000 },
-  { id: 'c6', name: 'Customer referrals', source: 'Referral', spend: 25000 }
-];
 const FIRST = ['Arun', 'Meera', 'Faizal', 'Lakshmi', 'Vivek', 'Anjali', 'Rahul', 'Divya', 'Sameer', 'Nikhil', 'Priya', 'Joel', 'Harish', 'Sana', 'Gokul', 'Tara', 'Imran', 'Revathi', 'Kiran', 'Aisha'];
 const LAST = ['Nair', 'Iyer', 'Khan', 'Reddy', 'Pillai', 'Rao', 'Joseph', 'Menon', 'Shetty', 'Das', 'Thomas', 'Varma'];
 const COS = ['Swift Couriers', 'Green Route Logistics', 'FreshCart Foods', 'Metro Movers', 'CityLink Transport', 'Coastal Cold Chain', 'Urban Parcel Co.', 'Prime Freight', 'Southline Carriers', 'Daily Basket', 'Harbour Logistics', 'QuickHaul'];
@@ -278,8 +300,11 @@ function seed() {
   let r = 11; const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280;
   const pick = a => a[Math.floor(rnd() * a.length)];
   D.leads = []; D.log = []; D.seq = 0;
+  const clone = x => JSON.parse(JSON.stringify(x));
+  D.m = clone({ staff: DEF.staff, vehicles: DEF.vehicles, sources: DEF.sources, cities: DEF.cities, agencies: DEF.agencies });
+  D.camps = clone(DEF.camps); bind();
   for (let i = 0; i < 64; i++) {
-    const v = pick(VEH), src = pick(SRC), city = pick(CITY), camp = CAMPS.find(c => c.source === src);
+    const v = pick(VEH), src = pick(SRC), city = pick(CITY), camp = campFor(src);
     const created = now() - Math.floor(rnd() * 58 + 1) * DAY - Math.floor(rnd() * 8) * 36e5;
     const L = mk({ name: FIRST[i % FIRST.length] + ' ' + LAST[(i * 5) % LAST.length], company: pick(COS), city, source: src, camp: camp && camp.id, vehicle: v.m, value: v.p, created });
     D.leads.push(L);
@@ -302,19 +327,20 @@ function seed() {
   logA('Google Sheets', 'Expo sheet synced · 3 rows updated', now() - 50 * 6e4);
   save();
 }
-function mk(o) { D.seq++; return Object.assign({ id: 'L' + (1000 + D.seq), phone: '+91 90000 ' + String(10000 + D.seq * 37).slice(-5), stage: 'New', checks: {}, rep: STAFF[1 + (D.seq % 2)].id, advisor: null, acts: [] }, o); }
+function mk(o) { D.seq++; return Object.assign({ id: 'L' + (1000 + D.seq), phone: '+91 90000 ' + String(10000 + D.seq * 37).slice(-5), stage: 'New', checks: {}, rep: repFor(D.seq), advisor: null, acts: [] }, o); }
+function repFor(n) { const reps = STAFF.filter(s => s.role === 'Inside Sales Rep'); return (reps[n % reps.length] || STAFF[0]).id; }
 function act(L, text, by, at) { L.acts.unshift({ at: at || now(), text, by: by || '' }); }
 function logA(tag, text, at) { D.log.unshift({ tag, text, at: at || now() }); D.log = D.log.slice(0, 12); }
 function qualify(L, at, silent) {
   L.stage = 'Qualified';
-  const adv = STAFF.find(s => s.role === 'Fleet Advisor' && s.city === L.city) || STAFF[3];
+  const adv = STAFF.find(s => s.role === 'Fleet Advisor' && s.city === L.city) || STAFF.find(s => s.role === 'Fleet Advisor') || STAFF[0];
   L.advisor = adv.id;
   act(L, 'Stage → Qualified · auto-assigned to ' + adv.name + ' (' + L.city + ')', L.rep, at);
   if (!silent) logA('Workflow', L.name + ' qualified → assigned to ' + adv.name);
   return adv;
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) {} }
-function load() { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.leads && s.leads.length) { Object.assign(D, s); return; } } catch (e) {} seed(); }
+function load() { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.leads && s.leads.length && s.m && s.camps) { Object.assign(D, s); bind(); return; } } catch (e) {} seed(); }
 
 /* ---------------- helpers ---------------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -333,9 +359,9 @@ const pill = L => `<span class="pill s-${L.stage}">${L.stage}</span>`;
 const isDeal = L => IDX(L.stage) >= 2 && L.advisor;
 
 /* ---------------- roles & navigation ---------------- */
-const ROLE = { head: ['dashboard', 'leads', 'campaigns', 'integrations'], rep: ['dashboard', 'leads', 'integrations'], adv: ['dashboard', 'leads'] };
-const NAMES = { dashboard: 'Dashboard', leads: 'Leads', campaigns: 'Campaigns', integrations: 'Integrations' };
-let role = 'head';
+const ROLE = { admin: ['dashboard', 'leads', 'campaigns', 'integrations', 'masters'], head: ['dashboard', 'leads', 'campaigns', 'integrations'], rep: ['dashboard', 'leads', 'integrations'], adv: ['dashboard', 'leads'] };
+const NAMES = { dashboard: 'Dashboard', leads: 'Leads', campaigns: 'Campaigns', integrations: 'Integrations', masters: 'Masters' };
+let role = 'admin';
 const visible = () => role === 'adv' ? D.leads.filter(l => l.advisor === 'u4') : D.leads;
 function route() {
   let r = (location.hash || '#dashboard').slice(1);
@@ -406,17 +432,126 @@ PAGES.campaigns = m => {
   const tot = rows.reduce((a, r) => ({ s: a.s + r.c.spend, n: a.n + r.n, rev: a.rev + r.rev }), { s: 0, n: 0, rev: 0 });
   const maxR = Math.max(...rows.map(r => r.roas), 1);
   m.innerHTML = `
-  <div class="ph"><div><h1>Campaigns</h1><p>What each campaign cost, the leads it brought and the deals it won.</p></div></div>
+  <div class="ph"><div><h1>Campaigns</h1><p>What each campaign cost, who ran it, the leads it brought and the deals it won.</p></div><button class="btn" id="addC">+ New campaign</button></div>
   <div class="grid g3">
     <div class="card kpi"><div class="l">Marketing spend</div><div class="v">${money(tot.s)}</div><div class="s">${CAMPS.length} campaigns</div></div>
     <div class="card kpi"><div class="l">Cost per lead</div><div class="v">${money(tot.s / Math.max(tot.n, 1))}</div><div class="s">${tot.n} leads</div></div>
     <div class="card kpi"><div class="l">Return on spend</div><div class="v">${(tot.rev / tot.s).toFixed(1)}×</div><div class="s">${money(tot.rev)} won revenue</div></div>
   </div>
-  <div class="grid g2" style="margin-top:16px">
-    <div class="tbl-wrap"><table style="min-width:620px"><thead><tr><th>Campaign</th><th class="num">Spend</th><th class="num">Leads</th><th class="num">Qualified</th><th class="num">Won</th><th class="num">ROAS</th></tr></thead>
-    <tbody>${rows.map(r => `<tr><td><b>${esc(r.c.name)}</b><small>${esc(r.c.source)}</small></td><td class="num">${money(r.c.spend)}</td><td class="num">${r.n}</td><td class="num">${r.q}</td><td class="num">${r.w}<small>${money(r.rev)}</small></td><td class="num"><b>${r.roas.toFixed(1)}×</b></td></tr>`).join('')}</tbody></table></div>
+  <div class="grid" style="margin-top:16px">
+    <div class="tbl-wrap"><table style="min-width:720px"><thead><tr><th>Campaign</th><th>Managed by</th><th class="num">Spend</th><th class="num">Leads</th><th class="num">Qualified</th><th class="num">Won</th><th class="num">ROAS</th></tr></thead>
+    <tbody>${rows.map(r => `<tr><td><b>${esc(r.c.name)}</b><small>${esc(r.c.source)}</small></td><td>${mby(r.c)}</td><td class="num">${money(r.c.spend)}</td><td class="num">${r.n}</td><td class="num">${r.q}</td><td class="num">${r.w}<small>${money(r.rev)}</small></td><td class="num"><b>${r.roas.toFixed(1)}×</b></td></tr>`).join('')}</tbody></table></div>
     <div class="card"><h3>Return on spend <span>won revenue ÷ spend</span></h3><div class="bars">${rows.slice().sort((a, b) => b.roas - a.roas).map(r => `<div class="bar"><span>${esc(r.c.name)}</span><span class="t"><i style="width:${pct(r.roas, maxR)}%"></i></span><span class="n">${r.roas.toFixed(1)}×</span></div>`).join('')}</div></div>
   </div>`;
+  $('#addC', m).onclick = addCampaign;
+};
+function mby(c) {
+  if (c.by === 'Agency') { const a = AGN.find(x => x.id === c.agency); return `<span class="rc ag">Agency</span><small>${esc(a ? a.name : 'removed agency')}</small>`; }
+  if (c.by === 'Others') return `<span class="rc ot">Others</span><small>${esc(c.other || '')}</small>`;
+  return '<span class="rc">In-house</span>';
+}
+function addCampaign() {
+  openForm('New campaign', [
+    { k: 'name', label: 'Campaign name', req: true, ph: 'e.g. Festive fleet offer' },
+    { k: 'source', label: 'Lead source', type: 'select', options: SRC },
+    { k: 'by', label: 'Managed by', type: 'select', options: ['In-house', 'Agency', 'Others'] },
+    { k: 'agency', label: 'Agency', type: 'select', options: AGN.map(a => [a.id, a.name + ' · ' + a.type]), show: v => v.by === 'Agency', help: 'Agencies come from Masters → Agencies.' },
+    { k: 'other', label: 'Partner / vendor name', req: true, ph: 'e.g. Voltra co-op, freelancer', show: v => v.by === 'Others' },
+    { k: 'spend', label: 'Budget / spend (₹)', type: 'number', req: true, min: 1, ph: 'e.g. 150000' }
+  ], v => {
+    if (v.by === 'Agency' && !AGN.length) return 'Add an agency in Masters first';
+    const name = v.name.trim();
+    if (CAMPS.some(c => c.name.toLowerCase() === name.toLowerCase())) return 'A campaign with this name already exists';
+    CAMPS.push({ id: 'c' + now().toString(36), name, source: v.source, spend: +v.spend, by: v.by, agency: v.by === 'Agency' ? v.agency : '', other: v.by === 'Others' ? v.other.trim() : '' });
+    logA('Workflow', 'Campaign added: ' + name + ' (' + v.source + ')');
+    toast('Campaign added: ' + name);
+  }, 'Add campaign');
+}
+
+/* ---------------- generic add form ---------------- */
+function openForm(title, fields, onSave, btn) {
+  const f = $('#fForm'), dl = $('#fdlg');
+  const opt = (o, val) => { const [v, t] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(v)}"${String(val) === String(v) ? ' selected' : ''}>${esc(t)}</option>`; };
+  f.innerHTML = `<h2>${esc(title)}</h2>` + fields.map(x => `<label data-f="${x.k}">${esc(x.label)}${x.type === 'select'
+    ? `<select class="inp" name="${x.k}">${x.options.map(o => opt(o, x.value)).join('')}</select>`
+    : `<input class="inp" name="${x.k}" type="${x.type || 'text'}"${x.req ? ' required' : ''}${x.min != null ? ` min="${x.min}"` : ''} placeholder="${esc(x.ph || '')}" value="${esc(x.value == null ? '' : x.value)}" />`}${x.help ? `<small class="help">${esc(x.help)}</small>` : ''}</label>`).join('')
+    + `<div class="acts"><button type="button" class="btn ghost" id="fCancel">Cancel</button><button class="btn" type="submit">${esc(btn || 'Save')}</button></div>`;
+  const vals = () => Object.fromEntries(new FormData(f));
+  const sync = () => { const v = vals(); fields.forEach(x => { if (!x.show) return; const l = f.querySelector(`[data-f="${x.k}"]`), i = l.querySelector('input,select'), on = x.show(v); l.style.display = on ? '' : 'none'; i.disabled = !on; }); };
+  f.onchange = sync; sync();
+  $('#fCancel').onclick = () => dl.close();
+  f.onsubmit = e => { e.preventDefault(); const err = onSave(vals()); if (err) return toast(err); dl.close(); save(); route(); };
+  dl.showModal();
+  const first = f.querySelector('input,select'); if (first) first.focus();
+}
+
+/* ---------------- masters (admin only) ---------------- */
+const uid = p => p + now().toString(36) + Math.floor(Math.random() * 99);
+const dup = (list, name) => list.some(x => (typeof x === 'string' ? x : x.name || x.m).toLowerCase() === name.toLowerCase());
+const MASTERS = {
+  users: {
+    label: 'Users', one: 'user', list: () => STAFF, head: ['Name', 'Role', 'City'],
+    cells: u => [`<b>${esc(u.name)}</b><small>${esc(u.email || '')}</small>`, `<span class="rc${u.role === 'Admin' ? ' ad' : ''}">${esc(u.role)}</span>`, esc(u.city || '—')],
+    used: u => u.id === 'u0' || D.leads.some(l => l.rep === u.id || l.advisor === u.id),
+    fields: () => [
+      { k: 'name', label: 'Full name', req: true, ph: 'e.g. Fathima Basheer' },
+      { k: 'email', label: 'Email (Creator login)', type: 'email', req: true, ph: 'name@ampora-ev.example' },
+      { k: 'role', label: 'Role', type: 'select', options: ['Inside Sales Rep', 'Fleet Advisor', 'Sales Head', 'Marketing', 'Admin'] },
+      { k: 'city', label: 'City', type: 'select', options: CITY, show: v => v.role === 'Fleet Advisor', help: 'Qualified leads from this city are auto-assigned to this advisor.' }
+    ],
+    add: v => { if (dup(STAFF, v.name.trim())) return 'This user already exists'; STAFF.push({ id: uid('u'), name: v.name.trim(), email: v.email.trim(), role: v.role, city: v.role === 'Fleet Advisor' ? v.city : undefined }); return v.name.trim(); }
+  },
+  vehicles: {
+    label: 'Vehicles', one: 'vehicle', list: () => VEH, head: ['Model', 'Type', 'Price'],
+    cells: x => [`<b>${esc(x.m)}</b>`, esc(x.c || '—'), money(x.p)],
+    used: x => D.leads.some(l => l.vehicle === x.m),
+    fields: () => [
+      { k: 'm', label: 'Model name', req: true, ph: 'e.g. Voltra Cargo 7T' },
+      { k: 'c', label: 'Type', type: 'select', options: ['Truck', 'Van', 'Bus', 'Others'] },
+      { k: 'p', label: 'Ex-showroom price (₹)', type: 'number', req: true, min: 1, ph: 'e.g. 4800000' }
+    ],
+    add: v => { if (dup(VEH, v.m.trim())) return 'This vehicle already exists'; VEH.push({ m: v.m.trim(), c: v.c, p: +v.p }); return v.m.trim(); }
+  },
+  sources: {
+    label: 'Lead sources', one: 'source', list: () => SRC, head: ['Source', 'Leads', 'Campaigns'],
+    cells: s => [`<b>${esc(s)}</b>`, D.leads.filter(l => l.source === s).length, CAMPS.filter(c => c.source === s).length],
+    used: s => D.leads.some(l => l.source === s) || CAMPS.some(c => c.source === s),
+    fields: () => [{ k: 'name', label: 'Source name', req: true, ph: 'e.g. YouTube Ads, Dealer walk-in' }],
+    add: v => { if (dup(SRC, v.name.trim())) return 'This source already exists'; SRC.push(v.name.trim()); return v.name.trim(); }
+  },
+  cities: {
+    label: 'Cities', one: 'city', list: () => CITY, head: ['City', 'Fleet Advisor', 'Leads'],
+    cells: c => [`<b>${esc(c)}</b>`, esc(STAFF.filter(s => s.role === 'Fleet Advisor' && s.city === c).map(s => s.name).join(', ') || '— none yet'), D.leads.filter(l => l.city === c).length],
+    used: c => D.leads.some(l => l.city === c) || STAFF.some(s => s.city === c),
+    fields: () => [{ k: 'name', label: 'City', req: true, ph: 'e.g. Hyderabad' }],
+    add: v => { if (dup(CITY, v.name.trim())) return 'This city already exists'; CITY.push(v.name.trim()); return v.name.trim(); }
+  },
+  agencies: {
+    label: 'Agencies & others', one: 'agency', list: () => AGN, head: ['Agency / partner', 'Type', 'Phone', 'Campaigns'],
+    cells: a => [`<b>${esc(a.name)}</b><small>${esc(a.contact || '')}</small>`, `<span class="rc${a.type === 'Others' ? ' ot' : ' ag'}">${esc(a.type === 'Others' && a.note ? 'Others · ' + a.note : a.type)}</span>`, esc(a.phone || '—'), CAMPS.filter(c => c.agency === a.id).length],
+    used: a => CAMPS.some(c => c.agency === a.id),
+    fields: () => [
+      { k: 'name', label: 'Agency or partner name', req: true, ph: 'e.g. PixelNorth Media' },
+      { k: 'type', label: 'Type', type: 'select', options: ['Digital ads', 'Events & expos', 'Print & outdoor', 'Creative & content', 'Others'] },
+      { k: 'note', label: 'Describe "Others"', req: true, ph: 'e.g. Radio, influencer, freelancer', show: v => v.type === 'Others' },
+      { k: 'contact', label: 'Contact person', ph: 'e.g. Ravi Menon' },
+      { k: 'phone', label: 'Phone', ph: '+91 90000 00000' }
+    ],
+    add: v => { if (dup(AGN, v.name.trim())) return 'This agency already exists'; AGN.push({ id: uid('a'), name: v.name.trim(), type: v.type, note: v.type === 'Others' ? (v.note || '').trim() : '', contact: (v.contact || '').trim(), phone: (v.phone || '').trim() }); return v.name.trim(); }
+  }
+};
+let MT = 'users';
+PAGES.masters = m => {
+  const M = MASTERS[MT], L = M.list();
+  m.innerHTML = `
+  <div class="ph"><div><h1>Masters</h1><p>Admin-only setup data used across the app. Signed in as Arjun Nambiar, Admin.</p></div><button class="btn" id="addM">+ Add ${M.one}</button></div>
+  <div class="filters"><div class="seg">${Object.keys(MASTERS).map(k => `<button data-mt="${k}" class="${k === MT ? 'on' : ''}">${MASTERS[k].label}<em>${MASTERS[k].list().length}</em></button>`).join('')}</div></div>
+  <div class="tbl-wrap"><table style="min-width:560px"><thead><tr>${M.head.map(h => `<th>${h}</th>`).join('')}<th style="width:80px"></th></tr></thead>
+  <tbody>${L.map((x, i) => `<tr>${M.cells(x).map(c => `<td>${c}</td>`).join('')}<td class="num">${M.used(x) ? '<span class="inuse" title="In use, so it can\'t be removed">in use</span>' : `<button class="ibtn del" data-del="${i}" aria-label="Remove" title="Remove">✕</button>`}</td></tr>`).join('') || `<tr><td colspan="${M.head.length + 1}" class="empty">Nothing here yet</td></tr>`}</tbody></table></div>
+  <p class="hint" style="margin-top:12px">Records used by leads or campaigns can't be removed. New entries show up straight away in the lead and campaign forms.</p>`;
+  $$('[data-mt]', m).forEach(b => b.onclick = () => { MT = b.dataset.mt; PAGES.masters(m); });
+  $$('[data-del]', m).forEach(b => b.onclick = () => { const x = L.splice(+b.dataset.del, 1)[0]; save(); toast('Removed ' + (typeof x === 'string' ? x : x.name || x.m)); PAGES.masters(m); });
+  $('#addM', m).onclick = () => openForm('Add ' + M.one, M.fields(), v => { const r = M.add(v); if (r && /already/.test(r)) return r; logA('Masters', M.label + ': added ' + r); toast('Added ' + r); }, 'Add ' + M.one);
 };
 
 const INTS = [
@@ -436,7 +571,7 @@ PAGES.integrations = m => {
   $$('[data-sim]', m).forEach(b => b.onclick = () => { SIM[b.dataset.sim](); save(); PAGES.integrations(m); });
 };
 function newLead(src, extra) {
-  const v = VEH[D.seq % VEH.length], city = CITY[D.seq % 3], camp = CAMPS.find(c => c.source === src);
+  const v = VEH[D.seq % VEH.length], city = CITY[D.seq % CITY.length], camp = campFor(src);
   const L = mk(Object.assign({ name: FIRST[(D.seq * 7) % FIRST.length] + ' ' + LAST[(D.seq * 3) % LAST.length], company: COS[(D.seq * 5) % COS.length], city, source: src, camp: camp && camp.id, vehicle: v.m, value: v.p, created: now() }, extra || {}));
   act(L, 'Lead created · assigned to ' + who(L.rep) + ' for a first call within 15 min', 'Workflow');
   D.leads.unshift(L); return L;
@@ -507,17 +642,20 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLead();
 function bindCommon(m) {
   $$('[data-open]', m).forEach(r => r.addEventListener('click', e => { if (e.target.closest('button')) return; openLead(r.dataset.open); }));
   $$('[data-call]', m).forEach(b => b.onclick = () => { logCall(D.leads.find(l => l.id === b.dataset.call)); route(); });
-  const a = $('#add', m); if (a) a.onclick = () => { $('#newForm').reset(); $('#dlg').showModal(); };
+  const a = $('#add', m); if (a) a.onclick = () => {
+    const f = $('#newForm'); f.reset();   // options come from Masters, so fill them each time
+    f.city.innerHTML = CITY.map(c => `<option>${esc(c)}</option>`).join('');
+    f.source.innerHTML = SRC.map(c => `<option>${esc(c)}</option>`).join('');
+    f.vehicle.innerHTML = VEH.map(v => `<option value="${esc(v.m)}">${esc(v.m)} · ${money(v.p)}</option>`).join('');
+    $('#dlg').showModal();
+  };
 }
 
 /* ---------------- new lead form ---------------- */
 (function () {
   const f = $('#newForm');
-  f.city.innerHTML = CITY.map(c => `<option>${c}</option>`).join('');
-  f.source.innerHTML = SRC.map(c => `<option>${c}</option>`).join('');
-  f.vehicle.innerHTML = VEH.map(v => `<option value="${v.m}">${v.m} · ${money(v.p)}</option>`).join('');
-  $('#dlg').addEventListener('close', () => {
-    if ($('#dlg').returnValue !== 'ok' || !f.name.value.trim()) return;
+  f.addEventListener('submit', e => {
+    if (!e.submitter || e.submitter.value !== 'ok' || !f.name.value.trim()) return;
     const v = VEH.find(x => x.m === f.vehicle.value) || VEH[0];
     const L = newLead(f.source.value, { name: f.name.value.trim(), company: f.company.value.trim() || 'Individual buyer', city: f.city.value, vehicle: v.m, value: v.p });
     logA('Workflow', L.name + ' added manually → ' + who(L.rep)); save(); toast('Lead added · assigned to ' + who(L.rep)); route();
