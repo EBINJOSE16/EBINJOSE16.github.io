@@ -370,3 +370,18 @@ ul { margin: 0; padding: 0; list-style: none; }
   margin-top: var(--s3); font-size: 13px; line-height: 1.6; color: var(--muted);
 }
 .demo-note::before { content: "⏱"; font-size: 13px; line-height: 1.6; }
+
+/* Zoho section → case study link */
+.zoho-callout {
+  display: flex; align-items: center; gap: var(--s4); margin-top: var(--s6);
+  background: var(--ink); color: #e3f0e9; border-radius: 16px; padding: var(--s5) var(--s6);
+  box-shadow: var(--shadow); transition: transform .2s ease, box-shadow .2s ease;
+}
+.zoho-callout:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+.zoho-callout .zc-ic { flex: none; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: rgba(108,195,173,.18); font-size: 20px; }
+.zoho-callout .zc-tx { flex: 1; display: grid; gap: 4px; }
+.zoho-callout b { color: #fff; font-size: 17px; }
+.zoho-callout small { font-size: 14px; color: #b9cfc8; line-height: 1.55; }
+.zoho-callout .zc-go { flex: none; font-weight: 700; color: #fff; background: rgba(255,255,255,.1); padding: 10px 16px; border-radius: 999px; white-space: nowrap; }
+@media (max-width: 640px) { .zoho-callout { flex-wrap: wrap; padding: var(--s5); } .zoho-callout .zc-go { width: 100%; text-align: center; } }
+a.browser { display: block; }

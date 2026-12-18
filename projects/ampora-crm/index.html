@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ampora EV CRM · Zoho Creator widget | Ebin Jose</title>
+  <meta name="description" content="A lead-to-deal CRM built as a custom widget inside Zoho Creator, shown here as an HTML mockup with sample data." />
+  <meta name="theme-color" content="#173b39" />
+  <meta property="og:title" content="Ampora EV CRM · Zoho Creator widget" />
+  <meta property="og:description" content="A lead-to-deal CRM built as a custom widget inside Zoho Creator. Interactive HTML mockup with sample data." />
+  <meta property="og:image" content="https://ebinjose16.github.io/projects/ampora-crm/img/dashboard.png" />
+  <meta property="og:url" content="https://ebinjose16.github.io/projects/ampora-crm/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="canonical" href="https://ebinjose16.github.io/projects/ampora-crm/" />
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/style.css" />
+  <style>
+    .cs-hero { padding: var(--s8) 0 var(--s7); }
+    .cs-hero h1 { font-size: clamp(34px, 5.4vw, 58px); font-weight: 800; letter-spacing: -0.035em; line-height: 1.05; margin: var(--s4) 0 var(--s4); }
+    .cs-hero .lead { max-width: 680px; font-size: 18px; }
+    .back { display: inline-flex; gap: 6px; font-weight: 600; color: var(--muted); margin-bottom: var(--s5); }
+    .back:hover { color: var(--ink); }
+    .notice { display: flex; gap: var(--s4); align-items: flex-start; margin-top: var(--s6); max-width: 760px;
+      background: var(--brand-soft); border: 1px solid #cfe7df; border-radius: 14px; padding: var(--s4) var(--s5); }
+    .notice .ic { flex: none; width: 34px; height: 34px; border-radius: 10px; background: var(--ink); color: #fff; display: grid; place-items: center; font-weight: 800; }
+    .notice p { margin: 0; color: var(--ink); font-size: 15px; line-height: 1.65; }
+    .cs-actions { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s6); }
+    .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--s3); margin-top: var(--s7); }
+    .fact { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: var(--s4) var(--s5); }
+    .fact b { display: block; font-family: var(--font-display); font-size: 22px; letter-spacing: -0.02em; }
+    .fact span { font-size: 13px; color: var(--muted); }
+    .shot { margin-top: var(--s6); }
+    .shot .browser img { width: 100%; height: auto; display: block; }
+    .cs h2 { font-size: clamp(26px, 3.6vw, 36px); font-weight: 800; letter-spacing: -0.025em; margin-bottom: var(--s3); }
+    .cs .sub { color: var(--muted); max-width: 680px; margin-bottom: var(--s6); }
+    .cs-section { padding: var(--s8) 0; border-top: 1px solid var(--line); }
+
+    /* How it works – architecture */
+    .flow { display: grid; gap: var(--s4); grid-template-columns: 1fr; align-items: stretch; }
+    @media (min-width: 960px) { .flow { grid-template-columns: 1fr auto 1.25fr auto 1fr; } }
+    .node { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: var(--s5); }
+    .node.dark { background: var(--ink); color: #e3f0e9; border-color: var(--ink); }
+    .node.dark h3, .node.dark b { color: #fff; }
+    .node h3 { font-size: 17px; font-weight: 800; margin-bottom: var(--s2); }
+    .node .k { font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--brand); margin-bottom: var(--s2); display: block; }
+    .node.dark .k { color: #6cc3ad; }
+    .node ul { margin: var(--s3) 0 0; padding-left: 18px; font-size: 14px; line-height: 1.8; }
+    .node code { font-family: var(--font-mono); font-size: 12.5px; background: rgba(255,255,255,.08); padding: 1px 6px; border-radius: 6px; }
+    .node:not(.dark) code { background: var(--brand-soft); color: var(--ink); }
+    .arrow { display: grid; place-items: center; color: var(--brand); font-size: 26px; font-weight: 800; }
+    @media (max-width: 959px) { .arrow { transform: rotate(90deg); padding: 0; } }
+    .record { margin-top: var(--s3); font-family: var(--font-mono); font-size: 12.5px; line-height: 1.9; background: #122c2b; border-radius: 10px; padding: var(--s3) var(--s4); color: #cfe3da; overflow-x: auto; }
+    .record .f { color: #9edcba; } .record .m { color: #7f9c95; }
+
+    /* Lead journey */
+    .journey { display: grid; gap: var(--s4); grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); counter-reset: s; }
+    .step { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: var(--s5); padding-top: var(--s6); }
+    .step::before { counter-increment: s; content: counter(s, decimal-leading-zero); position: absolute; top: var(--s4); right: var(--s5);
+      font-family: var(--font-display); font-weight: 800; font-size: 13px; color: var(--brand); background: var(--brand-soft); padding: 2px 8px; border-radius: 999px; }
+    .step h3 { font-size: 17px; font-weight: 800; margin-bottom: var(--s2); }
+    .step p { font-size: 14.5px; color: var(--muted); margin: 0; }
+
+    .pipe { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; margin: var(--s5) 0 var(--s2); }
+    .pipe span { font-weight: 700; font-size: 14px; padding: 8px 14px; border-radius: 999px; background: var(--brand-soft); color: var(--ink); border: 1px solid #cfe7df; }
+    .pipe span.won { background: var(--brand); color: #fff; border-color: var(--brand); }
+    .pipe span.lost { background: #fdecea; color: #b03a2e; border-color: #f5c9c3; }
+    .pipe i { font-style: normal; color: var(--muted); }
+
+    /* Features + roles */
+    .feat { display: grid; gap: var(--s4); grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+    .feat .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: var(--s5); }
+    .feat .card .e { font-size: 22px; }
+    .feat .card h3 { font-size: 16px; font-weight: 800; margin: var(--s2) 0; }
+    .feat .card p { font-size: 14px; color: var(--muted); margin: 0; }
+    .roles { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; font-size: 14.5px; }
+    .roles th, .roles td { text-align: left; padding: 14px 18px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    .roles th { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); background: var(--surface-2, #f5f8f7); }
+    .roles tr:last-child td { border-bottom: 0; }
+    .roles td:first-child { font-weight: 700; white-space: nowrap; }
+    .table-wrap { overflow-x: auto; border-radius: 16px; }
+
+    .gallery { display: grid; gap: var(--s5); grid-template-columns: 1fr; }
+    @media (min-width: 900px) { .gallery { grid-template-columns: 1fr 1fr; } }
+    .gallery figure { margin: 0; }
+    .gallery figcaption { font-size: 13px; color: var(--muted); margin-top: var(--s2); }
+
+    .cta { text-align: center; padding: var(--s8) 0 var(--s9); border-top: 1px solid var(--line); }
+    .cta h2 { font-size: clamp(26px, 3.6vw, 36px); font-weight: 800; letter-spacing: -0.025em; margin-bottom: var(--s3); }
+    .cta p { color: var(--muted); max-width: 560px; margin: 0 auto var(--s5); }
+    .cta .cs-actions { justify-content: center; }
+    .fine { font-size: 13px; color: var(--muted); margin-top: var(--s6); }
+    /* Integration hub */
+    .hub { display: grid; gap: var(--s3); grid-template-columns: repeat(2, 1fr); position: relative; }
+    .hub-core { grid-column: 1 / -1; background: linear-gradient(135deg, #173b39, #12897a); color: #fff; border-radius: 18px; padding: var(--s6) var(--s5);
+      display: grid; place-items: center; align-content: center; gap: 4px; text-align: center; box-shadow: var(--shadow-lg); }
+    .hub-core b { font-family: var(--font-display); font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+    .hub-core span { font-size: 13px; opacity: .8; }
+    .hub-item { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: var(--s4); display: grid; gap: 2px; align-content: center; }
+    .hub-item .e { font-size: 20px; }
+    .hub-item b { font-size: 15px; }
+    .hub-item small { font-size: 12.5px; color: var(--muted); }
+    @media (min-width: 900px) {
+      .hub { grid-template-columns: 1fr 1.15fr 1fr; }
+      .hub-core { grid-column: 2; grid-row: 1 / 4; }
+      .hub-item:nth-of-type(even) { text-align: right; justify-items: end; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="container">
+      <a href="../../" class="brand" aria-label="Ebin Jose — home">
+        <span class="brand-mark">E</span>
+        <span>ebin<span class="accent">.</span></span>
+      </a>
+      <a href="../../#projects" class="btn btn-ghost" style="padding:10px 18px;font-size:14px;white-space:nowrap">← Portfolio</a>
+    </div>
+  </header>
+
+  <main class="cs">
+    <!-- Hero -->
+    <section class="cs-hero">
+      <div class="container">
+        <a class="back" href="../../#zoho">← Zoho work</a>
+        <span class="eyebrow" style="display:flex"><span class="dot"></span>Zoho Creator · Custom widget · Case study</span>
+        <h1>Ampora EV — a lead-to-deal CRM <span class="gradient">inside Zoho Creator</span></h1>
+        <p class="lead">A complete sales workspace for a vehicle dealership: it captures leads from ads and WhatsApp, makes sure every lead is called fast, scores and qualifies them, hands them to the right advisor and tracks each deal until it's won.</p>
+
+        <div class="notice" role="note">
+          <span class="ic">i</span>
+          <p><b>This is a widget design we built in Zoho Creator</b> for a real dealership's sales team. What you see here is an <b>HTML mockup of that widget</b>, running in your browser with sample data. The company name, logo, products, people and numbers are changed, so no client data is shown.</p>
+        </div>
+
+        <div class="cs-actions">
+          <a class="btn btn-primary" href="app.html" target="_blank" rel="noopener">Open the interactive mockup ↗</a>
+          <a class="btn btn-ghost" href="#how">How it works ↓</a>
+        </div>
+
+        <div class="facts">
+          <div class="fact"><b>19</b><span>screens &amp; reports</span></div>
+          <div class="fact"><b>5</b><span>user roles with their own access</span></div>
+          <div class="fact"><b>0–100</b><span>lead quality score</span></div>
+          <div class="fact"><b>15 min</b><span>first-call target per lead</span></div>
+        </div>
+
+        <div class="shot">
+          <div class="browser">
+            <div class="browser-bar"><i></i><i></i><i></i><span>ampora · Zoho Creator page</span></div>
+            <img src="img/dashboard.png" alt="Ampora lead quality dashboard: leads, orders, wins, marketing ROI, speed to lead and the lead-to-sale funnel" width="1440" height="900" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- What it is -->
+    <section class="cs-section">
+      <div class="container">
+        <span class="eyebrow">01 / What it is</span>
+        <h2>One page that runs the whole sales team</h2>
+        <p class="sub">Zoho Creator's normal forms and reports are great for entering data, but the team needed one fast, visual workspace. So we built it as a <b>custom widget</b>: an HTML, CSS and JavaScript app that lives inside a Creator page and stores everything in Creator forms.</p>
+        <div class="feat">
+          <div class="card"><span class="e">🎯</span><h3>Lead desk</h3><p>Every new lead with its source, call attempts, next follow-up and a “first call overdue” alert.</p></div>
+          <div class="card"><span class="e">✅</span><h3>Qualification &amp; scoring</h3><p>A checklist (budget, timeline, decision maker, need) and a 0–100 score decide when a lead is ready for sales.</p></div>
+          <div class="card"><span class="e">🔀</span><h3>Auto-assignment</h3><p>Qualified leads go to a Fleet Advisor by location or in turn (round robin), with a first-call deadline.</p></div>
+          <div class="card"><span class="e">🔁</span><h3>Follow-up tracks</h3><p>Ready-made call and WhatsApp sequences, e.g. a 7-day speed-to-lead track and a finance-seekers track.</p></div>
+          <div class="card"><span class="e">📣</span><h3>Campaigns &amp; ROI</h3><p>Ad and event spend per campaign, leads and wins per source, and return on marketing spend.</p></div>
+          <div class="card"><span class="e">🛎</span><h3>Complaints with SLA</h3><p>Priority-based deadlines (Critical 4 h → Low 72 h), escalation mails and resolution tracking.</p></div>
+          <div class="card"><span class="e">📊</span><h3>Reports</h3><p>Deals, targets, source-wise sales and trends, each with filters and PDF / CSV export.</p></div>
+          <div class="card"><span class="e">🌗</span><h3>Light &amp; dark theme</h3><p>Switched from a button in the Creator page header and remembered on each device.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="cs-section" id="how">
+      <div class="container">
+        <span class="eyebrow">02 / How it works</span>
+        <h2>Widget on top, Creator underneath</h2>
+        <p class="sub">The widget is the screen the team uses. Zoho Creator is the database, the login and the permissions. A small connector in between turns the widget's saves and loads into Creator API calls.</p>
+
+        <div class="flow">
+          <div class="node">
+            <span class="k">1 · Lead sources</span>
+            <h3>Where leads come from</h3>
+            <ul>
+              <li>Meta &amp; Google ad lead forms</li>
+              <li>Website enquiry form &amp; chat</li>
+              <li>WhatsApp click-to-chat</li>
+              <li>Walk-ins, events &amp; referrals (entered by staff)</li>
+            </ul>
+          </div>
+          <div class="arrow" aria-hidden="true">→</div>
+          <div class="node dark">
+            <span class="k">2 · Custom widget</span>
+            <h3>The app inside a Creator page</h3>
+            <ul>
+              <li>Single-page app in HTML, CSS &amp; JavaScript, charts with Chart.js</li>
+              <li>Added to a Creator page through the <b>Widget SDK</b> (<code>plugin-manifest.json</code>)</li>
+              <li>A data connector reads and writes records with <code>ZOHO.CREATOR</code> API calls and refreshes every 5 minutes</li>
+              <li>Same screens on desktop and mobile</li>
+            </ul>
+          </div>
+          <div class="arrow" aria-hidden="true">→</div>
+          <div class="node">
+            <span class="k">3 · Zoho Creator</span>
+            <h3>Forms as the database</h3>
+            <ul>
+              <li>One form per data type: Lead, Contact, Campaign, Expense, Staff, Complaint…</li>
+              <li>Settings saved in an <code>App_Config</code> form</li>
+              <li>Creator reports for exports and backups</li>
+              <li>Creator logins &amp; sharing control who can open the page</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="node" style="margin-top:var(--s5)">
+          <span class="k">How a record is stored</span>
+          <h3>Four fields per form keep the widget flexible</h3>
+          <p style="margin:0;color:var(--muted);font-size:14.5px">Instead of hundreds of Creator fields, each form has four. New features in the widget don't need form changes, while the Status field still lets Creator reports filter and count records.</p>
+          <div class="record" aria-label="Example record">
+            <span class="f">Record_ID</span> <span class="m">→</span> L1021<br>
+            <span class="f">Title</span>     <span class="m">→</span> Abdul Dsouza – Metro Movers<br>
+            <span class="f">Status</span>    <span class="m">→</span> assigned · stage: Demo<br>
+            <span class="f">Data</span>      <span class="m">→</span> {"phone":"…","source":"Meta Ads","score":72,"model":"Cargo 3T Truck","followUps":[…]}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Integrations -->
+    <section class="cs-section" id="integrations">
+      <div class="container">
+        <span class="eyebrow">03 / Integrations &amp; automation</span>
+        <h2>Creator at the centre, everything connected</h2>
+        <p class="sub">The main work wasn't one app but joining the tools the dealership already used, so a lead flows from an ad to a won deal with no copy-pasting.</p>
+
+        <div class="hub" aria-label="Systems connected to Zoho Creator">
+          <div class="hub-core"><b>Zoho Creator</b><span>widget + forms</span></div>
+          <div class="hub-item"><span class="e">🔄</span><b>Zoho CRM</b><small>two-way lead sync</small></div>
+          <div class="hub-item"><span class="e">🌐</span><b>Website &amp; landing pages</b><small>enquiry forms</small></div>
+          <div class="hub-item"><span class="e">📱</span><b>Mobile app</b><small>Android APK &amp; iOS</small></div>
+          <div class="hub-item"><span class="e">💬</span><b>WhatsApp (WATI)</b><small>broadcasts &amp; chats</small></div>
+          <div class="hub-item"><span class="e">☎</span><b>Cloud calling</b><small>webhooks log calls</small></div>
+          <div class="hub-item"><span class="e">📄</span><b>Google Sheets</b><small>event leads sync</small></div>
+        </div>
+
+        <div class="feat" style="margin-top:var(--s6)">
+          <div class="card"><span class="e">🔄</span><h3>Zoho CRM ⇄ Creator</h3><p>Leads from Google Ads, Meta lead ads (via Zoho Social), the website and Facebook land in Zoho CRM and are pushed to Creator in real time. CRM lead sources are mapped to Creator sources, and contacts are matched on mobile number, so repeat enquiries never create duplicates.</p></div>
+          <div class="card"><span class="e">🌐</span><h3>Landing pages → leads</h3><p>Website and campaign landing-page forms and chat feed CRM with the campaign and source attached, so every lead can be traced back to the ad spend that brought it in.</p></div>
+          <div class="card"><span class="e">📱</span><h3>Mobile app for the field team</h3><p>The same Creator app runs on the Zoho Creator mobile app (Android APK &amp; iOS), so advisors can see their leads, log visits and change a deal's stage on the go.</p></div>
+          <div class="card"><span class="e">💬</span><h3>WhatsApp via WATI</h3><p>Approved templates for one-to-one messages and filtered broadcasts. Delivery, read status and customer replies are written back to the lead's timeline.</p></div>
+          <div class="card"><span class="e">☎</span><h3>Click-to-call &amp; call logs</h3><p>Calls start from the lead page. Telephony webhooks (start, answer, hang-up, recording) call the Creator REST API and log status and duration against the lead and employee.</p></div>
+          <div class="card"><span class="e">📄</span><h3>Google Sheets for big events</h3><p>Event teams keep working in a shared sheet. New rows create leads, edited rows update them, and the Creator lead ID is written back, with an auto-sync every 5 minutes.</p></div>
+          <div class="card"><span class="e">⚙</span><h3>Automated workflows</h3><p>Auto-qualify and auto-assign rules, first-call deadlines, follow-up tracks, and SLA “at risk” / overdue escalation mails to the manager.</p></div>
+          <div class="card"><span class="e">🔐</span><h3>Roles &amp; permissions</h3><p>Creator logins decide who can open the app, and the widget shows each role its own menu and data.</p></div>
+        </div>
+        <p class="fine">In this public mockup the integrations are simulated, so the flow can be clicked through end to end without connecting to any real account.</p>
+      </div>
+    </section>
+
+    <!-- Lead journey -->
+    <section class="cs-section">
+      <div class="container">
+        <span class="eyebrow">04 / The lead journey</span>
+        <h2>From first enquiry to a won deal</h2>
+        <p class="sub">Inside sales reps work new leads until they're qualified. Then a Fleet Advisor takes over the deal.</p>
+        <div class="journey">
+          <div class="step"><h3>Capture</h3><p>Ad, website and WhatsApp leads arrive automatically, tagged with their campaign. Staff add walk-ins by hand.</p></div>
+          <div class="step"><h3>Call fast</h3><p>Every new lead should get a call within 15 minutes. Each attempt is logged, up to 5 tries.</p></div>
+          <div class="step"><h3>Qualify</h3><p>Budget, timeline, decision maker and need are checked, and the 0–100 score updates as the rep talks to the customer.</p></div>
+          <div class="step"><h3>Assign</h3><p>Qualified leads are auto-assigned to a Fleet Advisor by location or in turn.</p></div>
+          <div class="step"><h3>Close the deal</h3><p>The advisor runs demos, quotes and finance, and follow-up tracks remind them what to do next.</p></div>
+          <div class="step"><h3>Measure</h3><p>Dashboards show speed to lead, conversion by source, campaign ROI and targets.</p></div>
+        </div>
+
+        <div class="pipe" aria-label="Deal stages">
+          <span>Qualified</span><i>→</i><span>Demo</span><i>→</i><span>Order</span><i>→</i><span class="won">Won</span><i>or</i><span class="lost">Lost</span>
+        </div>
+        <p class="fine" style="margin-top:var(--s2)">Deal stages used for every sales deal.</p>
+      </div>
+    </section>
+
+    <!-- Roles -->
+    <section class="cs-section">
+      <div class="container">
+        <span class="eyebrow">05 / Roles &amp; access</span>
+        <h2>Each person sees what they need</h2>
+        <p class="sub">The menu and data change with the signed-in person's role.</p>
+        <div class="table-wrap">
+          <table class="roles">
+            <thead><tr><th>Role</th><th>What they do in the widget</th></tr></thead>
+            <tbody>
+              <tr><td>Admin</td><td>Sets up staff, sources, products, rules and integrations, and sees everything.</td></tr>
+              <tr><td>Sales Head</td><td>Watches the team dashboard, targets and reports, and reassigns leads and deals.</td></tr>
+              <tr><td>Inside Sales Rep</td><td>Calls new leads, logs attempts, qualifies or disqualifies them.</td></tr>
+              <tr><td>Fleet Advisor</td><td>Sees only their own deals: demos, orders, finance and follow-ups.</td></tr>
+              <tr><td>Marketing</td><td>Manages campaigns, spend, WhatsApp broadcasts and source reports.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Gallery -->
+    <section class="cs-section">
+      <div class="container">
+        <span class="eyebrow">06 / Screens</span>
+        <h2>A closer look</h2>
+        <div class="gallery">
+          <figure>
+            <div class="browser"><div class="browser-bar"><i></i><i></i><i></i><span>Lead details</span></div>
+              <img src="img/lead.png" alt="Lead details page with a qualification checklist, customer profile and call and WhatsApp buttons" width="1440" height="900" loading="lazy" /></div>
+            <figcaption>Lead details: qualification checklist, customer profile and one-click call / WhatsApp.</figcaption>
+          </figure>
+          <figure>
+            <div class="browser"><div class="browser-bar"><i></i><i></i><i></i><span>Deals report</span></div>
+              <img src="img/deals.png" alt="Deals report with open pipeline by stage, won versus lost by month and deal value by vehicle" width="1440" height="900" loading="lazy" /></div>
+            <figcaption>Deals report: pipeline by stage, won vs lost by month and value by vehicle.</figcaption>
+          </figure>
+        </div>
+        <div class="tags" style="margin-top:var(--s6)">
+          <span class="tag">Zoho Creator</span><span class="tag">Creator Widget SDK</span><span class="tag">JavaScript</span><span class="tag">HTML &amp; CSS</span><span class="tag">Chart.js</span><span class="tag">REST APIs</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta">
+      <div class="container">
+        <h2>Try it yourself</h2>
+        <p>Open the mockup and click around: change a lead's stage, filter the reports or switch roles in Settings. Everything is sample data saved only in your browser.</p>
+        <div class="cs-actions">
+          <a class="btn btn-primary" href="app.html" target="_blank" rel="noopener">Open the interactive mockup ↗</a>
+          <a class="btn btn-ghost" href="../../#projects">← Back to portfolio</a>
+        </div>
+        <p class="fine">Ampora, Voltra and all people, phone numbers and figures here are fictional. Zoho and Zoho Creator are trademarks of Zoho Corporation.</p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
