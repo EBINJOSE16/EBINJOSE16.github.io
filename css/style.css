@@ -216,6 +216,12 @@ ul { margin: 0; padding: 0; list-style: none; }
 .about-grid { display: grid; gap: var(--s6); }
 .about-grid h2 { font-size: clamp(30px, 4vw, 42px); font-weight: 800; letter-spacing: -0.02em; margin-top: var(--s4); }
 .about-grid h2 .soft { color: #95a8a2; }
+.about-photo { position: relative; margin: var(--s6) 0 0; max-width: 340px; }
+.about-photo::before { content: ""; position: absolute; inset: 14px -14px -14px 14px; border-radius: 28px; background: var(--brand-soft); border: 1px solid var(--line); z-index: 0; }
+.about-photo img { position: relative; z-index: 1; display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 28px; box-shadow: var(--shadow-lg); }
+.about-photo figcaption { position: absolute; z-index: 2; left: 16px; bottom: 16px; display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px;
+  background: rgba(255,255,255,.92); backdrop-filter: blur(6px); font-size: 13px; font-weight: 600; color: var(--ink); box-shadow: var(--shadow); }
+@media (max-width: 899px) { .about-photo { max-width: 280px; } }
 .about-copy .big { font-size: 19px; color: var(--text); margin-bottom: var(--s4); }
 .about-copy strong { color: var(--ink); }
 .about-copy p + p { color: var(--muted); }
