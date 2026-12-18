@@ -12,13 +12,98 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/style.css" />
   <style>
-    .nf { min-height: calc(100vh - var(--header-h)); display: grid; place-items: center; padding: var(--s8) 0; position: relative; overflow: hidden; }
-    .nf .orbit-1, .nf .orbit-2 { left: 50%; top: 50%; translate: -50% -50%; }
-    .nf-box { position: relative; text-align: center; max-width: 520px; margin: 0 auto; }
-    .nf-code { font-family: var(--font-display); font-weight: 800; font-size: clamp(96px, 18vw, 160px); line-height: 1; letter-spacing: -0.05em; margin: var(--s5) 0 var(--s3); }
-    .nf h1 { font-size: clamp(26px, 4vw, 34px); font-weight: 800; letter-spacing: -0.02em; margin-bottom: var(--s3); }
-    .nf p { color: var(--muted); }
-    .nf .hero-actions { justify-content: center; }
+    body { min-height: 100vh; display: flex; flex-direction: column; }
+
+    /* Soft background: dot grid + glow */
+    .nf {
+      flex: 1; position: relative; overflow: hidden;
+      display: flex; align-items: center;
+      padding: var(--s8) 0 var(--s9);
+      background:
+        radial-gradient(600px 380px at 85% 20%, rgba(18, 137, 122, 0.10), transparent 70%),
+        radial-gradient(500px 340px at 5% 90%, rgba(23, 59, 57, 0.06), transparent 70%);
+    }
+    .nf::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background-image: radial-gradient(#d6e5df 1px, transparent 1px);
+      background-size: 24px 24px;
+      mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%);
+      -webkit-mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%);
+      opacity: 0.7;
+    }
+    .nf-grid { position: relative; display: grid; gap: var(--s8); align-items: center; }
+    @media (min-width: 960px) { .nf-grid { grid-template-columns: 1.05fr 1fr; } }
+
+    /* Left: message */
+    .nf-code {
+      font-family: var(--font-display); font-weight: 800;
+      font-size: clamp(110px, 17vw, 180px); line-height: 0.9; letter-spacing: -0.06em;
+      margin: var(--s5) 0 var(--s4);
+      background: linear-gradient(120deg, #173b39 10%, #12897a 55%, #6cc3ad 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .nf h1 { font-size: clamp(28px, 4vw, 40px); font-weight: 800; letter-spacing: -0.025em; margin-bottom: var(--s3); }
+    .nf .lead { font-size: 17px; color: var(--muted); max-width: 460px; }
+    .nf .hero-actions { margin-top: var(--s6); }
+
+    /* Right: terminal card */
+    .term-wrap { position: relative; display: grid; place-items: center; min-height: 360px; }
+    .term-wrap .orbit-1 { width: min(420px, 92vw); }
+    .term-wrap .orbit-2 { width: min(330px, 74vw); }
+    .term {
+      position: relative; z-index: 2; width: 100%; max-width: 460px;
+      background: #122c2b; border: 1px solid var(--dark-line); border-radius: var(--radius);
+      box-shadow: var(--shadow-lg); overflow: hidden;
+      transform: rotate(1.5deg); transition: transform .3s ease;
+    }
+    .term:hover { transform: rotate(0); }
+    .term-body { margin: 0; padding: var(--s5); font-family: var(--font-mono); font-size: 13px; line-height: 2; color: #e3f0e9; overflow-x: auto; }
+    .term-body .p { color: #5d7b74; user-select: none; }
+    .term-body .c { color: #c69ce8; }
+    .term-body .s { color: #9edcba; }
+    .term-body .e { color: #f0a08c; }
+    .term-body .m { color: #8ca6a0; }
+    .path { word-break: break-all; }
+    .term-foot .bad::before { background: #f0a08c; }
+
+    .badge-float {
+      position: absolute; z-index: 3; left: 0; bottom: 8%;
+      display: none; align-items: center; gap: var(--s3);
+      background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+      padding: var(--s3) var(--s4); box-shadow: var(--shadow);
+      animation: float 5s ease-in-out infinite;
+    }
+    .badge-float .ic { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--brand-soft); color: var(--brand); font-weight: 800; }
+    .badge-float b { display: block; font-size: 14px; color: var(--ink); line-height: 1.3; }
+    .badge-float small { display: block; font-size: 12px; color: var(--muted); line-height: 1.3; }
+    @media (min-width: 640px) { .badge-float { display: flex; } }
+
+    /* Quick links */
+    .quick { margin-top: var(--s7); }
+    .quick-title { font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: var(--s3); }
+    .quick-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--s3); max-width: 520px; }
+    .quick a {
+      display: flex; align-items: center; gap: var(--s3);
+      background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+      padding: var(--s3) var(--s4); transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+    }
+    .quick a:hover { transform: translateY(-2px); border-color: #bfe0d7; box-shadow: var(--shadow); }
+    .quick .qi { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; font-family: var(--font-display); font-weight: 800; font-size: 14px; flex-shrink: 0; }
+    .quick b { display: block; font-size: 15px; color: var(--ink); line-height: 1.3; }
+    .quick small { display: block; font-size: 13px; color: var(--muted); line-height: 1.3; }
+    .quick .arrow { margin-left: auto; color: var(--brand); font-weight: 700; }
+
+    .nf-footer { border-top: 1px solid var(--line); }
+    .nf-footer .footer { padding: var(--s5) 0; }
+
+    @media (max-width: 640px) {
+      .nf { padding: var(--s7) 0 var(--s8); }
+      .term { transform: none; }
+      .term-wrap { min-height: 0; }
+      .term-wrap .orbit { display: none; }
+      .quick-grid { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) { .badge-float { animation: none; } .term, .quick a { transition: none; } }
   </style>
 </head>
 <body>
@@ -33,18 +118,77 @@
   </header>
 
   <main class="nf">
-    <div class="orbit orbit-1" aria-hidden="true"></div>
-    <div class="orbit orbit-2" aria-hidden="true"></div>
-    <div class="container nf-box">
-      <span class="eyebrow"><span class="dot"></span>Error 404</span>
-      <div class="nf-code"><span class="gradient">404</span></div>
-      <h1>This page doesn't exist.</h1>
-      <p>The link may be old or mistyped. Everything is on the home page.</p>
-      <div class="hero-actions">
-        <a href="/" class="btn btn-primary">Back home ↖</a>
-        <a href="/#projects" class="btn btn-ghost">View projects ↗</a>
+    <div class="container nf-grid">
+      <!-- Message -->
+      <div>
+        <span class="eyebrow"><span class="dot"></span>Error 404 · Page not found</span>
+        <div class="nf-code" aria-hidden="true">404</div>
+        <h1>This page took a wrong turn.</h1>
+        <p class="lead">The link may be old, moved or mistyped. Everything I've built is still one click away.</p>
+
+        <div class="hero-actions">
+          <a href="/" class="btn btn-primary">← Back to home</a>
+          <a href="/#projects" class="btn btn-ghost">View projects ↗</a>
+        </div>
+
+        <nav class="quick" aria-label="Popular pages">
+          <div class="quick-title">Popular sections</div>
+          <div class="quick-grid">
+            <a href="/#projects"><span class="qi i-teal">◫</span><span><b>Projects</b><small>Live demos</small></span><span class="arrow">→</span></a>
+            <a href="/#zoho"><span class="qi i-green">Z</span><span><b>Zoho work</b><small>CRM &amp; Creator</small></span><span class="arrow">→</span></a>
+            <a href="/#skills"><span class="qi i-blue">&lt;/&gt;</span><span><b>Skills</b><small>Tech stack</small></span><span class="arrow">→</span></a>
+            <a href="/#contact"><span class="qi i-amber">@</span><span><b>Contact</b><small>Get in touch</small></span><span class="arrow">→</span></a>
+          </div>
+        </nav>
+      </div>
+
+      <!-- Terminal visual -->
+      <div class="term-wrap" aria-hidden="true">
+        <div class="orbit orbit-1"></div>
+        <div class="orbit orbit-2"></div>
+
+        <div class="term">
+          <div class="code-bar"><div class="dots"><i></i><i></i><i></i></div>router.js</div>
+<pre class="term-body"><span class="p">$</span> <span class="c">GET</span> <span class="s path" id="reqPath">/unknown-page</span>
+<span class="m">→ searching routes…</span>
+<span class="m">  /            </span><span class="s">✓ home</span>
+<span class="m">  /#projects   </span><span class="s">✓ projects</span>
+<span class="m">  /#contact    </span><span class="s">✓ contact</span>
+<span class="e">✗ 404</span> <span class="m">route not found</span>
+<span class="p">$</span> <span class="c">redirect</span> <span class="s">'/'</span> <span class="cursor"></span></pre>
+          <div class="code-foot"><span class="ok bad">Not found</span><span>HTTP 404 · ebinjose16.github.io</span></div>
+        </div>
+
+        <div class="badge-float">
+          <span class="ic">↺</span>
+          <div><b>Quick fix</b><small>Head back home</small></div>
+        </div>
       </div>
     </div>
   </main>
+
+  <div class="nf-footer">
+    <div class="container">
+      <footer class="footer">
+        <span>© <span id="year">2026</span> Ebin Jose</span>
+        <nav aria-label="Social">
+          <a href="https://github.com/EBINJOSE16" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+          <a href="https://linkedin.com/in/ebin-jose" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+          <a href="mailto:ebinj094@gmail.com">Email ↗</a>
+        </nav>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    // Show the address the visitor actually tried (text only, never HTML).
+    (function () {
+      var el = document.getElementById('reqPath');
+      var p = decodeURIComponent(location.pathname + location.search).slice(0, 60);
+      if (el && p && p !== '/') el.textContent = p;
+      var y = document.getElementById('year');
+      if (y) y.textContent = new Date().getFullYear();
+    })();
+  </script>
 </body>
 </html>
